@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "producer": "REPLACE",
+  "phase": "REPLACE",
+  "inputs": {
+    "coverage-policy.yaml": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "assumptions": [],
+  "limitations": [],
+  "blockers": [],
+  "status": "pending",
+  "toolVersions": {},
+  "commands": [],
+  "gates": []
+}

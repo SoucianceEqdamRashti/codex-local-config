@@ -15,4 +15,6 @@ Use repository instructions and the assigned role to determine scope and ownersh
 
 5. Run the deterministic validator before handing off an artifact. See [validation and evolution](references/validation-and-evolution.md) for commands, compatibility, and stale evidence checks.
 
+For shared policy and evidence contracts use `verification-governance`; retain the requirements-specific validator and its v1/v2 compatibility. The canonical policy template is in that skill.
+
 See [upstream attribution and license](NOTICE.md).
