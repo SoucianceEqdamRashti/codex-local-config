@@ -1,0 +1,10 @@
+---
+name: concurrency-testing
+description: Design and verify deterministic concurrency schedules for shared state, transactions, authorization, idempotency, and message processing.
+---
+
+# Concurrency testing
+
+Read the approved obligations, project coverage policy and [schedule reference](references/schedules.md). Identify the actors, shared state, atomicity boundary, synchronization points and durable observations. Require a bounded, reproducible schedule for every applicable critical race. Report infeasible schedules and route unresolved obligations to test-design.
+
+Use [INTEGRATION.md](INTEGRATION.md) for executable examples and evidence handover.

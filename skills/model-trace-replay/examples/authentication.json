@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "illustrative": true,
+  "traceId": "TRACE-authentication",
+  "format": "quint-itf",
+  "origin": "fixture",
+  "toolVersion": "Synthetic layout fixture",
+  "command": "Hand-authored fixture",
+  "seed": null,
+  "modelSource": "model-fixture.md",
+  "modelRevision": "fixture-v1",
+  "tracePath": "authentication.trace.json",
+  "inputs": {
+    "model-fixture.md": "f0f3dab9f0768725d96397849a6765d409dee9c0f592ba0bee4021e90102e27b",
+    "authentication.trace.json": "33f9adb94d5dd6dfa011b641325dc9c6fb9cbe43616b70f85f52c6588058f016"
+  },
+  "requirements": [
+    "REQ-authentication"
+  ],
+  "properties": [
+    "INV-authentication"
+  ],
+  "actionSequence": [
+    "Reject",
+    "Admit"
+  ],
+  "actionMappings": [
+    {
+      "schemaVersion": 1,
+      "action": "Reject",
+      "classification": "controllable",
+      "channel": "http",
+      "operation": "POST /products without a credential",
+      "reason": "Controllable through the documented integration harness."
+    },
+    {
+      "schemaVersion": 1,
+      "action": "Admit",
+      "classification": "controllable",
+      "channel": "http",
+      "operation": "POST /products with a permitted test credential",
+      "reason": "Controllable through the documented integration harness."
+    }
+  ],
+  "stateMappings": [
+    {
+      "schemaVersion": 1,
+      "variable": "status",
+      "classification": "observable",
+      "channel": "http",
+      "observation": "Read status from the http boundary.",
+      "reason": "Available to the isolated integration harness."
+    },
+    {
+      "schemaVersion": 1,
+      "variable": "rows",
+      "classification": "observable",
+      "channel": "database",
+      "observation": "Read rows from the database boundary.",
+      "reason": "Available to the isolated integration harness."
+    }
+  ],
+  "obligation": {
+    "schemaVersion": 1,
+    "id": "REPLAY-authentication",
+    "traceId": "TRACE-authentication",
+    "requirements": [
+      "REQ-authentication"
+    ],
+    "properties": [
+      "INV-authentication"
+    ],
+    "risk": "high",
+    "rationale": "Exercise a requirement-relevant outcome and its durable effects.",
+    "arrange": [
+      "Seed fresh isolated state and reset relevant durable effects."
+    ],
+    "schedule": [
+      {
+        "steps": [
+          1
+        ],
+        "barrier": "Await operation completion before the next step.",
+        "timeoutMs": 5000
+      },
+      {
+        "steps": [
+          2
+        ],
+        "barrier": "Await operation completion before the next step.",
+        "timeoutMs": 5000
+      }
+    ],
+    "assertions": [
+      {
+        "stateIndex": 1,
+        "variable": "status",
+        "expected": "status = 401",
+        "oracleSource": "Illustrative acceptance contract: HTTP 401 and zero inserted rows"
+      },
+      {
+        "stateIndex": 1,
+        "variable": "rows",
+        "expected": "rows = 0",
+        "oracleSource": "Illustrative acceptance contract: HTTP 401 and zero inserted rows"
+      },
+      {
+        "stateIndex": 2,
+        "variable": "status",
+        "expected": "status = 201",
+        "oracleSource": "Illustrative acceptance contract: HTTP 201 and one inserted row"
+      },
+      {
+        "stateIndex": 2,
+        "variable": "rows",
+        "expected": "rows = 1",
+        "oracleSource": "Illustrative acceptance contract: HTTP 201 and one inserted row"
+      }
+    ],
+    "cleanup": "Cancel outstanding operations and dispose isolated fixtures.",
+    "disposition": "replay",
+    "limitations": [
+      "Synthetic trace with illustrative contract."
+    ]
+  }
+}

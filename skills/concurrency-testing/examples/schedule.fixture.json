@@ -1,0 +1,36 @@
+{
+  "fixture": true,
+  "obligationId": "OBL-PG-01",
+  "engine": "PostgreSQL 17",
+  "sharedKey": "account:1",
+  "boundary": "EF Core SaveChanges transaction",
+  "actors": [
+    "writer-0",
+    "writer-1"
+  ],
+  "seed": 59,
+  "checkpoints": [
+    {
+      "observe": "both-read",
+      "balance": 10,
+      "version": 1,
+      "outboxIds": []
+    },
+    {
+      "observe": "first-commit",
+      "balance": "11 + first actor index",
+      "version": 2,
+      "outboxIds": [
+        "first actor index + 1"
+      ]
+    },
+    {
+      "observe": "second-conflict",
+      "balance": "11 + first actor index",
+      "version": 2,
+      "outboxIds": [
+        "first actor index + 1"
+      ]
+    }
+  ]
+}

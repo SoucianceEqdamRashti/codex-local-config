@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "TEST-1",
+  "requirements": [
+    "REQ-1"
+  ],
+  "targets": [
+    "REQ-1"
+  ],
+  "risk": "medium",
+  "rationale": "Exercise the approved response.",
+  "arrange": [
+    "Create isolated state."
+  ],
+  "act": [
+    "Submit the request."
+  ],
+  "assert": [
+    "Assert the documented result."
+  ],
+  "oracleSource": "Approved acceptance criterion AC-1"
+}

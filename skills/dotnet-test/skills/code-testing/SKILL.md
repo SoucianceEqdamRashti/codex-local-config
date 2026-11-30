@@ -20,6 +20,10 @@ The reliable implicit entry point for generating, repairing, and strengthening
 tests. It handles focused work directly and invokes the public `test-engineer`
 agent for broad or multi-stage requests.
 
+## Approved model-based obligations
+
+When consuming a structured .NET test-design handover, use [INTEGRATION.md](INTEGRATION.md) for obligation mapping, RED/GREEN evidence, property verification, trace replay and implementation mutation gates. Preserve the approved project coverage policy and use verification-governance for the final evidence envelope.
+
 ## Non-negotiable execution contract
 
 **Check pipeline ownership first.** If the active agent is

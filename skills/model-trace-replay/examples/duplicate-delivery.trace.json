@@ -1,0 +1,28 @@
+{
+  "#meta": {
+    "format": "ITF"
+  },
+  "vars": [
+    "effects"
+  ],
+  "states": [
+    {
+      "#meta": {
+        "index": 0
+      },
+      "effects": 0
+    },
+    {
+      "#meta": {
+        "index": 1
+      },
+      "effects": 1
+    },
+    {
+      "#meta": {
+        "index": 2
+      },
+      "effects": 1
+    }
+  ]
+}

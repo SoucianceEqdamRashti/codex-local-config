@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "illustrative": true,
+  "traceId": "TRACE-duplicate-delivery",
+  "format": "quint-itf",
+  "origin": "fixture",
+  "toolVersion": "Synthetic layout fixture",
+  "command": "Hand-authored fixture",
+  "seed": null,
+  "modelSource": "model-fixture.md",
+  "modelRevision": "fixture-v1",
+  "tracePath": "duplicate-delivery.trace.json",
+  "inputs": {
+    "model-fixture.md": "f0f3dab9f0768725d96397849a6765d409dee9c0f592ba0bee4021e90102e27b",
+    "duplicate-delivery.trace.json": "01142c36ec6d00713e167625ec99758d79c2acd231c1a4622d00f7f8300bc901"
+  },
+  "requirements": [
+    "REQ-duplicate-delivery"
+  ],
+  "properties": [
+    "INV-duplicate-delivery"
+  ],
+  "actionSequence": [
+    "Deliver",
+    "Redeliver"
+  ],
+  "actionMappings": [
+    {
+      "schemaVersion": 1,
+      "action": "Deliver",
+      "classification": "controllable",
+      "channel": "messaging",
+      "operation": "Deliver event ID E",
+      "reason": "Controllable through the documented integration harness."
+    },
+    {
+      "schemaVersion": 1,
+      "action": "Redeliver",
+      "classification": "controllable",
+      "channel": "messaging",
+      "operation": "Redeliver event ID E after first commit",
+      "reason": "Controllable through the documented integration harness."
+    }
+  ],
+  "stateMappings": [
+    {
+      "schemaVersion": 1,
+      "variable": "effects",
+      "classification": "observable",
+      "channel": "database",
+      "observation": "Read effects from the database boundary.",
+      "reason": "Available to the isolated integration harness."
+    }
+  ],
+  "obligation": {
+    "schemaVersion": 1,
+    "id": "REPLAY-duplicate-delivery",
+    "traceId": "TRACE-duplicate-delivery",
+    "requirements": [
+      "REQ-duplicate-delivery"
+    ],
+    "properties": [
+      "INV-duplicate-delivery"
+    ],
+    "risk": "high",
+    "rationale": "Exercise a requirement-relevant outcome and its durable effects.",
+    "arrange": [
+      "Seed fresh isolated state and reset relevant durable effects."
+    ],
+    "schedule": [
+      {
+        "steps": [
+          1
+        ],
+        "barrier": "Await operation completion before the next step.",
+        "timeoutMs": 5000
+      },
+      {
+        "steps": [
+          2
+        ],
+        "barrier": "Await operation completion before the next step.",
+        "timeoutMs": 5000
+      }
+    ],
+    "assertions": [
+      {
+        "stateIndex": 1,
+        "variable": "effects",
+        "expected": "effects = 1",
+        "oracleSource": "Illustrative acceptance contract: Exactly one durable effect"
+      },
+      {
+        "stateIndex": 2,
+        "variable": "effects",
+        "expected": "effects = 1",
+        "oracleSource": "Illustrative acceptance contract: Exactly one durable effect after redelivery"
+      }
+    ],
+    "cleanup": "Cancel outstanding operations and dispose isolated fixtures.",
+    "disposition": "replay",
+    "limitations": [
+      "Synthetic trace with illustrative contract."
+    ]
+  }
+}

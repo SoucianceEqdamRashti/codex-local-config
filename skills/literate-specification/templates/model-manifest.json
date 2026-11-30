@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "modelId": "FEATURE-MODEL",
+  "illustrative": true,
+  "language": "quint",
+  "specification": "engineering/models/feature/specification.md",
+  "outputRoot": "engineering/models/feature/generated",
+  "requirementsArtifact": "engineering/requirements/requirements.json",
+  "architectureArtifact": "engineering/architecture/feature.md",
+  "generated": [
+    {
+      "path": "Feature.qnt",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ],
+  "requirementIds": [
+    "FEATURE-BEHAVIOR"
+  ],
+  "actions": [
+    {
+      "id": "FEATURE-ACT",
+      "symbol": "execute",
+      "requirementIds": [
+        "FEATURE-BEHAVIOR"
+      ]
+    }
+  ],
+  "properties": [
+    {
+      "id": "FEATURE-INV",
+      "symbol": "safeOutcome",
+      "kind": "invariant",
+      "propertyIntentIds": [
+        "FEATURE-BEHAVIOR-P1"
+      ]
+    }
+  ],
+  "scope": "Replace with the approved model scope.",
+  "assumptions": [
+    "Replace with explicit modelling assumptions."
+  ],
+  "bounds": {
+    "domain": "Replace with finite domains.",
+    "extent": "Replace with verification bounds."
+  },
+  "observables": [
+    {
+      "id": "FEATURE-EFFECT",
+      "actionIds": [
+        "FEATURE-ACT"
+      ],
+      "description": "Replace with an independently observable effect."
+    }
+  ],
+  "verification": {
+    "backend": "apalache",
+    "entrypoint": "engineering/models/feature/generated/Feature.qnt",
+    "configuration": [],
+    "arguments": [
+      "--max-steps=10"
+    ],
+    "checkMode": "bounded"
+  },
+  "inputs": {
+    "coverage-policy.yaml": "0000000000000000000000000000000000000000000000000000000000000000",
+    "engineering/models/feature/specification.md": "0000000000000000000000000000000000000000000000000000000000000000",
+    "engineering/requirements/requirements.json": "0000000000000000000000000000000000000000000000000000000000000000",
+    "engineering/architecture/feature.md": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "evidence": [],
+  "limitations": [
+    "Replace with exclusions and limits of inference."
+  ]
+}

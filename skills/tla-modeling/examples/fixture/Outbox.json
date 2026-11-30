@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "module": "Outbox.tla",
+  "config": "Outbox.cfg",
+  "dependencies": [],
+  "context": [
+    "FIXTURE.md"
+  ],
+  "bounds": "One transaction and one durable outbox row with one successful publication.",
+  "fairness": "Weak fairness for Publish while continuously enabled.",
+  "assumptions": [
+    "Illustrative fixture. IDs and model scope are synthetic."
+  ],
+  "properties": [
+    {
+      "id": "PROP-AtomicCommit",
+      "operator": "AtomicCommit",
+      "kind": "invariant",
+      "requirementIds": [
+        "REQ-OUTBOX"
+      ],
+      "intentIds": [
+        "INTENT-AtomicCommit"
+      ]
+    },
+    {
+      "id": "PROP-EventualPublish",
+      "operator": "EventualPublish",
+      "kind": "temporal",
+      "requirementIds": [
+        "REQ-OUTBOX"
+      ],
+      "intentIds": [
+        "INTENT-EventualPublish"
+      ]
+    }
+  ]
+}

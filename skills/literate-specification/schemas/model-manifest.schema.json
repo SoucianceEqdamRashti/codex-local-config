@@ -1,0 +1,297 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Literate model manifest v1",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "modelId": {
+      "$ref": "#/$defs/id"
+    },
+    "illustrative": {
+      "type": "boolean"
+    },
+    "language": {
+      "enum": [
+        "quint",
+        "tla"
+      ]
+    },
+    "specification": {
+      "$ref": "#/$defs/path"
+    },
+    "outputRoot": {
+      "$ref": "#/$defs/path"
+    },
+    "requirementsArtifact": {
+      "$ref": "#/$defs/path"
+    },
+    "architectureArtifact": {
+      "$ref": "#/$defs/path"
+    },
+    "generated": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "$ref": "#/$defs/path"
+          },
+          "sha256": {
+            "$ref": "#/$defs/sha256"
+          }
+        },
+        "required": [
+          "path",
+          "sha256"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "requirementIds": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/id"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "symbol": {
+            "$ref": "#/$defs/symbol"
+          },
+          "requirementIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/id"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "id",
+          "symbol",
+          "requirementIds"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "properties": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "symbol": {
+            "$ref": "#/$defs/symbol"
+          },
+          "kind": {
+            "enum": [
+              "invariant",
+              "temporal"
+            ]
+          },
+          "propertyIntentIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/id"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "id",
+          "symbol",
+          "kind",
+          "propertyIntentIds"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "scope": {
+      "$ref": "#/$defs/text"
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/text"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "bounds": {
+      "type": "object",
+      "properties": {
+        "domain": {
+          "$ref": "#/$defs/text"
+        },
+        "extent": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "required": [
+        "domain",
+        "extent"
+      ],
+      "additionalProperties": false
+    },
+    "observables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "actionIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/id"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "description": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "required": [
+          "id",
+          "actionIds",
+          "description"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/text"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "verification": {
+      "type": "object",
+      "properties": {
+        "backend": {
+          "enum": [
+            "apalache",
+            "tlc"
+          ]
+        },
+        "entrypoint": {
+          "$ref": "#/$defs/path"
+        },
+        "configuration": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/path"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "arguments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          },
+          "minItems": 0
+        },
+        "checkMode": {
+          "enum": [
+            "bounded",
+            "exhaustive-finite"
+          ]
+        }
+      },
+      "required": [
+        "backend",
+        "entrypoint",
+        "configuration",
+        "arguments",
+        "checkMode"
+      ],
+      "additionalProperties": false
+    },
+    "inputs": {
+      "type": "object",
+      "minProperties": 4,
+      "propertyNames": {
+        "$ref": "#/$defs/path"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/sha256"
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/path"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "modelId",
+    "illustrative",
+    "language",
+    "specification",
+    "outputRoot",
+    "requirementsArtifact",
+    "architectureArtifact",
+    "generated",
+    "requirementIds",
+    "actions",
+    "properties",
+    "scope",
+    "assumptions",
+    "bounds",
+    "observables",
+    "limitations",
+    "verification",
+    "inputs",
+    "evidence"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "text": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+$"
+    },
+    "symbol": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+    },
+    "path": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(?:/[A-Za-z0-9_][A-Za-z0-9_.-]*)*$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

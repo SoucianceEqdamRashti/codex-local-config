@@ -1,0 +1,227 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "illustrative": {
+      "type": "boolean"
+    },
+    "requirementsPath": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "architecturePaths": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "inputs": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      }
+    },
+    "modelInputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "manifest": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "verification": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "mutation": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "dependencies": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "manifest",
+          "verification",
+          "mutation",
+          "dependencies"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "kind": {
+            "enum": [
+              "requirement",
+              "acceptance",
+              "invariant",
+              "boundary",
+              "transition",
+              "counterexample"
+            ]
+          },
+          "requirements": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "source": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "exclusion": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "requirements",
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "domains": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "requirements": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "factors": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "forbidden": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            },
+            "minItems": 0
+          },
+          "exhaustiveLimit": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "requirements",
+          "factors",
+          "forbidden",
+          "exhaustiveLimit"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0
+    },
+    "obligations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "enum": [
+              "deterministic-case",
+              "property-obligation",
+              "transition-obligation",
+              "concurrency-obligation",
+              "mutation-obligation"
+            ]
+          },
+          "record": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "kind",
+          "record"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0
+    },
+    "emptyMetrics": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "\\S"
+      }
+    },
+    "improvementIteration": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "illustrative",
+    "requirementsPath",
+    "architecturePaths",
+    "inputs",
+    "modelInputs",
+    "targets",
+    "domains",
+    "obligations",
+    "emptyMetrics",
+    "improvementIteration"
+  ],
+  "additionalProperties": false
+}

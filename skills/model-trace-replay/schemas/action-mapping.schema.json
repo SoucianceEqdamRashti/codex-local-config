@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "action": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "classification": {
+      "enum": [
+        "controllable",
+        "internal",
+        "unmapped"
+      ]
+    },
+    "channel": {
+      "enum": [
+        "http",
+        "database",
+        "messaging",
+        "durable-effect",
+        "failure-injection",
+        "none"
+      ]
+    },
+    "operation": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "reason": {
+      "type": "string",
+      "pattern": "\\S"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "action",
+    "classification",
+    "channel",
+    "operation",
+    "reason"
+  ],
+  "additionalProperties": false
+}

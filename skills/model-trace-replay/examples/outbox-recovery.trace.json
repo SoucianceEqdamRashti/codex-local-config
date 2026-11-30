@@ -1,0 +1,39 @@
+{
+  "#meta": {
+    "format": "ITF"
+  },
+  "vars": [
+    "published",
+    "pending"
+  ],
+  "states": [
+    {
+      "#meta": {
+        "index": 0
+      },
+      "published": 0,
+      "pending": 0
+    },
+    {
+      "#meta": {
+        "index": 1
+      },
+      "published": 0,
+      "pending": 1
+    },
+    {
+      "#meta": {
+        "index": 2
+      },
+      "published": 0,
+      "pending": 1
+    },
+    {
+      "#meta": {
+        "index": 3
+      },
+      "published": 1,
+      "pending": 0
+    }
+  ]
+}

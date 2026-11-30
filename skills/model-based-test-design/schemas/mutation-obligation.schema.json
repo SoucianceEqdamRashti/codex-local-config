@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "risk": {
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ]
+    },
+    "rationale": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "arrange": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "minItems": 1
+    },
+    "act": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "minItems": 1
+    },
+    "assert": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "minItems": 1
+    },
+    "oracleSource": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "scope": {
+      "enum": [
+        "implementation"
+      ]
+    },
+    "mutation": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "detectionObligations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "minimumScore": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "id",
+    "requirements",
+    "targets",
+    "risk",
+    "rationale",
+    "arrange",
+    "act",
+    "assert",
+    "oracleSource",
+    "scope",
+    "mutation",
+    "detectionObligations",
+    "minimumScore"
+  ],
+  "additionalProperties": false
+}

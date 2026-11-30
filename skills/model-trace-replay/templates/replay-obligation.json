@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "REPLAY-1",
+  "traceId": "TRACE-1",
+  "requirements": [
+    "REQ-1"
+  ],
+  "properties": [],
+  "risk": "high",
+  "rationale": "Covers admission.",
+  "arrange": [
+    "Seed an authorized caller."
+  ],
+  "schedule": [
+    {
+      "steps": [
+        1
+      ],
+      "barrier": "Wait for request completion.",
+      "timeoutMs": 5000
+    }
+  ],
+  "assertions": [
+    {
+      "stateIndex": 1,
+      "variable": "status",
+      "expected": "HTTP 200",
+      "oracleSource": "Approved HTTP contract"
+    }
+  ],
+  "cleanup": "Dispose the isolated host.",
+  "disposition": "replay",
+  "limitations": []
+}

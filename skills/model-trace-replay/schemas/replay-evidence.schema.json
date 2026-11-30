@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "obligationId": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "traceId": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "governanceEvidence": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "inputs": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      }
+    },
+    "executedTest": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "status": {
+      "enum": [
+        "passed",
+        "failed",
+        "blocked",
+        "pending"
+      ]
+    },
+    "observations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "minItems": 0
+    },
+    "actualSchedule": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "minItems": 0
+    },
+    "seed": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "obligationId",
+    "traceId",
+    "governanceEvidence",
+    "inputs",
+    "executedTest",
+    "status",
+    "observations",
+    "actualSchedule",
+    "seed"
+  ],
+  "additionalProperties": false
+}

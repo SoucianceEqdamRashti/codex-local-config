@@ -1,0 +1,358 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "illustrative": {
+      "type": "boolean"
+    },
+    "traceId": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "format": {
+      "enum": [
+        "quint-itf",
+        "tlc-json"
+      ]
+    },
+    "origin": {
+      "enum": [
+        "simulation",
+        "verification",
+        "mutation",
+        "fixture"
+      ]
+    },
+    "toolVersion": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "command": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "seed": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "modelSource": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "modelRevision": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "tracePath": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "inputs": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      }
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "properties": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "minItems": 0
+    },
+    "actionSequence": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "minItems": 0
+    },
+    "actionMappings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "schemaVersion": {
+            "const": 1
+          },
+          "action": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "classification": {
+            "enum": [
+              "controllable",
+              "internal",
+              "unmapped"
+            ]
+          },
+          "channel": {
+            "enum": [
+              "http",
+              "database",
+              "messaging",
+              "durable-effect",
+              "failure-injection",
+              "none"
+            ]
+          },
+          "operation": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "reason": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "action",
+          "classification",
+          "channel",
+          "operation",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0
+    },
+    "stateMappings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "schemaVersion": {
+            "const": 1
+          },
+          "variable": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "classification": {
+            "enum": [
+              "observable",
+              "abstract",
+              "unobservable"
+            ]
+          },
+          "channel": {
+            "enum": [
+              "http",
+              "database",
+              "messaging",
+              "durable-effect",
+              "none"
+            ]
+          },
+          "observation": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "reason": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "variable",
+          "classification",
+          "channel",
+          "observation",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0
+    },
+    "obligation": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "traceId": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "requirements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "properties": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "minItems": 0
+        },
+        "risk": {
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ]
+        },
+        "rationale": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "arrange": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "minItems": 1
+        },
+        "schedule": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "steps": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "minItems": 1
+              },
+              "barrier": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "timeoutMs": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "steps",
+              "barrier",
+              "timeoutMs"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "assertions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "stateIndex": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "variable": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "expected": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "oracleSource": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "stateIndex",
+              "variable",
+              "expected",
+              "oracleSource"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "cleanup": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "disposition": {
+          "enum": [
+            "replay",
+            "alternative",
+            "blocked"
+          ]
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "id",
+        "traceId",
+        "requirements",
+        "properties",
+        "risk",
+        "rationale",
+        "arrange",
+        "schedule",
+        "assertions",
+        "cleanup",
+        "disposition",
+        "limitations"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "illustrative",
+    "traceId",
+    "format",
+    "origin",
+    "toolVersion",
+    "command",
+    "seed",
+    "modelSource",
+    "modelRevision",
+    "tracePath",
+    "inputs",
+    "requirements",
+    "properties",
+    "actionSequence",
+    "actionMappings",
+    "stateMappings",
+    "obligation"
+  ],
+  "additionalProperties": false
+}

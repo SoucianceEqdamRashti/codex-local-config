@@ -1,0 +1,8 @@
+{
+  "stryker-config": {
+    "project": "Counter.csproj",
+    "reporters": ["json", "cleartext"],
+    "concurrency": 1,
+    "coverage-analysis": "off"
+  }
+}

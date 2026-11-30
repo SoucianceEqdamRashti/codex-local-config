@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "obligationId": "REPLAY-1",
+  "traceId": "TRACE-1",
+  "governanceEvidence": "engineering/verification/replay.json",
+  "inputs": {
+    "coverage-policy.yaml": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "executedTest": "Pending implementation",
+  "status": "pending",
+  "observations": [],
+  "actualSchedule": [],
+  "seed": null
+}

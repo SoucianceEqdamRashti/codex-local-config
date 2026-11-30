@@ -9,6 +9,11 @@
 # Git configuration
 !/.gitignore
 
+**/bin/
+**/obj/
+**/TestResults/
+**/StrykerOutput/
+
 # Global configuration and instructions
 !/config.toml
 !/AGENTS.md

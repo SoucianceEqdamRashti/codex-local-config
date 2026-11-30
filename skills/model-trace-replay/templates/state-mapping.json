@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "variable": "status",
+  "classification": "observable",
+  "channel": "http",
+  "observation": "Read response status.",
+  "reason": "HTTP contract."
+}

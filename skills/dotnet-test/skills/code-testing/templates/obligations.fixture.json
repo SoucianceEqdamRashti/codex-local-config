@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "fixture": true,
+  "obligations": [
+    {
+      "id": "OBL-DET-01",
+      "requirementIds": [
+        "REQ-COUNT-01"
+      ],
+      "invariantIds": [
+        "INV-NONNEGATIVE"
+      ],
+      "className": "ObligationExamples.Tests",
+      "method": "Deterministic"
+    },
+    {
+      "id": "OBL-PROP-01",
+      "requirementIds": [
+        "REQ-COUNT-01"
+      ],
+      "invariantIds": [
+        "INV-NONNEGATIVE"
+      ],
+      "className": "ObligationExamples.Tests",
+      "method": "Property"
+    },
+    {
+      "id": "OBL-STATE-01",
+      "requirementIds": [
+        "REQ-COUNT-01"
+      ],
+      "invariantIds": [
+        "INV-NONNEGATIVE"
+      ],
+      "className": "ObligationExamples.Tests",
+      "method": "StateTransition"
+    },
+    {
+      "id": "OBL-REPLAY-01",
+      "requirementIds": [
+        "REQ-COUNT-01"
+      ],
+      "invariantIds": [
+        "INV-NONNEGATIVE"
+      ],
+      "className": "ObligationExamples.Tests",
+      "method": "TraceReplay"
+    },
+    {
+      "id": "OBL-CONC-01",
+      "requirementIds": [
+        "REQ-COUNT-01"
+      ],
+      "invariantIds": [
+        "INV-NONNEGATIVE"
+      ],
+      "className": "ObligationExamples.Tests",
+      "method": "Concurrency"
+    }
+  ]
+}

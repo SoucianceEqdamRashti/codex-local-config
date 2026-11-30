@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "action": "Admit",
+  "classification": "controllable",
+  "channel": "http",
+  "operation": "Send request through protected endpoint.",
+  "reason": "Public HTTP boundary."
+}

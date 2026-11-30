@@ -56,7 +56,7 @@ config_file = "agents/test-design.toml"
 screen_reader_detection_done = true
 
 [tui.model_availability_nux]
-"gpt-6.1-sol" = 3
+"gpt-6.1-sol" = 4
 
 [projects.'c:\users\souciance.eqdam-rash']
 trust_level = "trusted"
@@ -65,6 +65,9 @@ trust_level = "trusted"
 trust_level = "trusted"
 
 [projects.'C:\playground\ffcg\github\azure-foundry-init\src']
+trust_level = "trusted"
+
+[projects.'c:\playground\ffcg\github\codex-local-config']
 trust_level = "trusted"
 
 [marketplaces.openai-primary-runtime]

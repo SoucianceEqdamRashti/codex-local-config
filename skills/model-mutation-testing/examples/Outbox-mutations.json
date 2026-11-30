@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "verificationPlan": "Outbox.json",
+  "mutations": [
+    {
+      "id": "omit-enqueue",
+      "category": "broken-atomicity",
+      "action": "Commit",
+      "requirementIds": [
+        "REQ-OUTBOX"
+      ],
+      "intentIds": [
+        "INTENT-AtomicCommit"
+      ],
+      "propertyIds": [
+        "PROP-AtomicCommit"
+      ],
+      "critical": true,
+      "rationale": "broken-atomicity in Commit.",
+      "disposition": "run",
+      "before": "row' = TRUE",
+      "after": "UNCHANGED row"
+    },
+    {
+      "id": "disable-publish",
+      "category": "missing-recovery",
+      "action": "Publish",
+      "requirementIds": [
+        "REQ-OUTBOX"
+      ],
+      "intentIds": [
+        "INTENT-EventualPublish"
+      ],
+      "propertyIds": [
+        "PROP-EventualPublish"
+      ],
+      "critical": true,
+      "rationale": "missing-recovery in Publish.",
+      "disposition": "run",
+      "before": "Publish == /\\ row",
+      "after": "Publish == /\\ FALSE /\\ row"
+    }
+  ]
+}

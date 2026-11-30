@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "module": "Delivery.tla",
+  "config": "Delivery.cfg",
+  "dependencies": [],
+  "context": [
+    "FIXTURE.md"
+  ],
+  "bounds": "One event identity with at most two deliveries and an atomic consumer transaction.",
+  "fairness": "Safety only. No fairness assumption.",
+  "assumptions": [
+    "Illustrative fixture. IDs and model scope are synthetic."
+  ],
+  "properties": [
+    {
+      "id": "PROP-AtMostOnce",
+      "operator": "AtMostOnce",
+      "kind": "invariant",
+      "requirementIds": [
+        "REQ-DELIVERY"
+      ],
+      "intentIds": [
+        "INTENT-AtMostOnce"
+      ]
+    }
+  ]
+}

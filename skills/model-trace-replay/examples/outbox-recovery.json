@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "illustrative": true,
+  "traceId": "TRACE-outbox-recovery",
+  "format": "quint-itf",
+  "origin": "fixture",
+  "toolVersion": "Synthetic layout fixture",
+  "command": "Hand-authored fixture",
+  "seed": null,
+  "modelSource": "model-fixture.md",
+  "modelRevision": "fixture-v1",
+  "tracePath": "outbox-recovery.trace.json",
+  "inputs": {
+    "model-fixture.md": "f0f3dab9f0768725d96397849a6765d409dee9c0f592ba0bee4021e90102e27b",
+    "outbox-recovery.trace.json": "73e74395336ba4d87739b0393694a6b947aa53613918ebc8fdd6c28fd7db2185"
+  },
+  "requirements": [
+    "REQ-outbox-recovery"
+  ],
+  "properties": [
+    "INV-outbox-recovery"
+  ],
+  "actionSequence": [
+    "Commit",
+    "BrokerDown",
+    "Retry"
+  ],
+  "actionMappings": [
+    {
+      "schemaVersion": 1,
+      "action": "Commit",
+      "classification": "controllable",
+      "channel": "durable-effect",
+      "operation": "Commit the order and its outbox row",
+      "reason": "Controllable through the documented integration harness."
+    },
+    {
+      "schemaVersion": 1,
+      "action": "BrokerDown",
+      "classification": "controllable",
+      "channel": "failure-injection",
+      "operation": "Inject broker failure and run one dispatch attempt",
+      "reason": "Controllable through the documented integration harness."
+    },
+    {
+      "schemaVersion": 1,
+      "action": "Retry",
+      "classification": "controllable",
+      "channel": "durable-effect",
+      "operation": "Restore broker and trigger dispatch retry",
+      "reason": "Controllable through the documented integration harness."
+    }
+  ],
+  "stateMappings": [
+    {
+      "schemaVersion": 1,
+      "variable": "published",
+      "classification": "observable",
+      "channel": "messaging",
+      "observation": "Read published from the messaging boundary.",
+      "reason": "Available to the isolated integration harness."
+    },
+    {
+      "schemaVersion": 1,
+      "variable": "pending",
+      "classification": "observable",
+      "channel": "database",
+      "observation": "Read pending from the database boundary.",
+      "reason": "Available to the isolated integration harness."
+    }
+  ],
+  "obligation": {
+    "schemaVersion": 1,
+    "id": "REPLAY-outbox-recovery",
+    "traceId": "TRACE-outbox-recovery",
+    "requirements": [
+      "REQ-outbox-recovery"
+    ],
+    "properties": [
+      "INV-outbox-recovery"
+    ],
+    "risk": "high",
+    "rationale": "Exercise a requirement-relevant outcome and its durable effects.",
+    "arrange": [
+      "Seed fresh isolated state and reset relevant durable effects."
+    ],
+    "schedule": [
+      {
+        "steps": [
+          1
+        ],
+        "barrier": "Await operation completion before the next step.",
+        "timeoutMs": 5000
+      },
+      {
+        "steps": [
+          2
+        ],
+        "barrier": "Await operation completion before the next step.",
+        "timeoutMs": 5000
+      },
+      {
+        "steps": [
+          3
+        ],
+        "barrier": "Await operation completion before the next step.",
+        "timeoutMs": 5000
+      }
+    ],
+    "assertions": [
+      {
+        "stateIndex": 1,
+        "variable": "published",
+        "expected": "published = 0",
+        "oracleSource": "Illustrative acceptance contract: One durable pending row"
+      },
+      {
+        "stateIndex": 1,
+        "variable": "pending",
+        "expected": "pending = 1",
+        "oracleSource": "Illustrative acceptance contract: One durable pending row"
+      },
+      {
+        "stateIndex": 2,
+        "variable": "published",
+        "expected": "published = 0",
+        "oracleSource": "Illustrative acceptance contract: Failed send retains one pending row"
+      },
+      {
+        "stateIndex": 2,
+        "variable": "pending",
+        "expected": "pending = 1",
+        "oracleSource": "Illustrative acceptance contract: Failed send retains one pending row"
+      },
+      {
+        "stateIndex": 3,
+        "variable": "published",
+        "expected": "published = 1",
+        "oracleSource": "Illustrative acceptance contract: One broker delivery and no pending row"
+      },
+      {
+        "stateIndex": 3,
+        "variable": "pending",
+        "expected": "pending = 0",
+        "oracleSource": "Illustrative acceptance contract: One broker delivery and no pending row"
+      }
+    ],
+    "cleanup": "Cancel outstanding operations and dispose isolated fixtures.",
+    "disposition": "replay",
+    "limitations": [
+      "Synthetic trace with illustrative contract."
+    ]
+  }
+}

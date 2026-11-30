@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "backend",
+    "outcome",
+    "policyStatus",
+    "inputs",
+    "toolVersions",
+    "commands",
+    "gates",
+    "bounds",
+    "fairness",
+    "properties",
+    "timeoutSecondsPerCommand",
+    "heapMiB",
+    "workingDirectory",
+    "statistics",
+    "violation",
+    "violatedProperty",
+    "counterexample",
+    "deadlock",
+    "diagnostic"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "backend": {
+      "const": "native-tlc"
+    },
+    "outcome": {
+      "enum": [
+        "passed",
+        "violation",
+        "invalid",
+        "timeout",
+        "tool-error",
+        "blocked"
+      ]
+    },
+    "policyStatus": {
+      "enum": [
+        "approved",
+        "pending"
+      ]
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    },
+    "toolVersions": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "commands": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "gates": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "bounds": {
+      "type": "string",
+      "minLength": 1
+    },
+    "fairness": {
+      "type": "string",
+      "minLength": 1
+    },
+    "properties": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "timeoutSecondsPerCommand": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "heapMiB": {
+      "type": "integer",
+      "minimum": 128
+    },
+    "workingDirectory": {
+      "type": "string",
+      "minLength": 1
+    },
+    "statistics": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "generated",
+            "distinct",
+            "queued"
+          ],
+          "properties": {
+            "generated": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "distinct": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "queued": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      ]
+    },
+    "violation": {
+      "enum": [
+        null,
+        "safety",
+        "liveness",
+        "deadlock"
+      ]
+    },
+    "violatedProperty": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "counterexample": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "deadlock": {
+      "enum": [
+        "pending",
+        "passed",
+        "failed",
+        "review-required"
+      ]
+    },
+    "diagnostic": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

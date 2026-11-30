@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "illustrative": false,
+  "requirementsPath": "engineering/requirements/requirements.json",
+  "architecturePaths": [
+    "engineering/architecture/decision.md"
+  ],
+  "inputs": {
+    "coverage-policy.yaml": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "modelInputs": [],
+  "targets": [
+    {
+      "id": "REQ-1",
+      "kind": "requirement",
+      "requirements": [
+        "REQ-1"
+      ],
+      "source": "engineering/requirements/requirements.json"
+    }
+  ],
+  "domains": [],
+  "obligations": [
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "TEST-1",
+        "requirements": [
+          "REQ-1"
+        ],
+        "targets": [
+          "REQ-1"
+        ],
+        "risk": "medium",
+        "rationale": "Exercise the approved response.",
+        "arrange": [
+          "Create isolated state."
+        ],
+        "act": [
+          "Submit the request."
+        ],
+        "assert": [
+          "Assert the documented result."
+        ],
+        "oracleSource": "Approved acceptance criterion AC-1"
+      }
+    }
+  ],
+  "emptyMetrics": {},
+  "improvementIteration": 0
+}

@@ -1,0 +1,18 @@
+# Concurrency schedules
+
+Start with a per-obligation table of actors, shared keys and state, expected linearization or transaction boundaries, provider and isolation level, allowed outcomes, forbidden durable effects, and recovery paths. Control only externally meaningful or existing dependency boundaries. If an internal step is inaccessible, use an equivalent observable schedule or return it as infeasible. Never bypass authorizers, replace the database provider, or ship test-only endpoints or synchronization switches.
+
+| Risk | Controlled interleaving and evidence |
+| --- | --- |
+| Lost update or optimistic conflict | Force both actors to read the same version. Commit A and then release B. Read the stored version, value, and side effects in a fresh context. If retries are required, assert B re-reads and applies exactly once. |
+| Duplicate writes, check-then-act, idempotency | Let both actors see an absent key. Release competing commits. Inspect uniqueness, response identity, payload mismatch handling, and effects after resubmission. |
+| Transaction isolation | Hold an uncommitted write in one transaction. Drive the second transaction to its read or conflict point at the production isolation level. Assert permitted visibility and transaction outcome. |
+| Concurrent authorization decisions | Use independent authenticated clients and real policies. Pause before the protected write at an existing injected boundary, revoke or switch relevant state, then resume. Assert the approved authorization semantics and verify protected state and outbox independently. |
+| Outbox and concurrent consumers | Schedule competing claims or deliveries for the same key. Assert claim ownership, inbox deduplication, and committed business state. Inspect durable effects by correlation ID after both workers finish. |
+| Retry and acknowledgement | Use an existing transport or storage seam to fail before commit and after commit but before acknowledgement. Redeliver and inspect both attempts, durable deduplication state, final acknowledgement, and side effects. An in-test queue proves only the fixture mapping. |
+
+Use asynchronous arrival and release signals with asynchronous continuations. Synchronize on the actual contested read, claim, or failure boundary before inspecting state. Bound every wait and propagate cancellation into application calls. Drain launched tasks and dispose independent contexts, transactions, container clients and host resources even on assertion failure. Record reached checkpoints and release order. Use Task.WhenAll to join work; its invocation alone establishes no particular interleaving. Avoid arbitrary sleeps.
+
+Randomize only among approved schedules and record the seed, actual chosen schedule, runtime and outcomes. Replay the explicit schedule independently of the PRNG. Exercise all required critical orders explicitly even when randomized exploration also runs. Treat timeout as failure or blocked evidence according to cause. Keep throughput, latency, load profiles and stress evidence distinct from correctness of a specific interleaving.
+
+For HTTP tests use WebApplicationFactory with each actor's independent request, credentials and scoped DbContext. In deployed integrations use Testcontainers for the same production engine, apply application migrations, and reset isolated data or allocate separate databases. Assert effects through a fresh no-tracking query and, where required, a real broker test consumer. Use an existing dependency injection seam for a scripted transport fault, and keep authentication, transaction semantics and durable messaging wired as in production.

@@ -1,0 +1,48 @@
+{
+  "fixture": true,
+  "sourceRevision": "replace-with-git-revision",
+  "property": [
+    {
+      "obligationId": "OBL-PROP-01",
+      "successfulEvaluations": 500,
+      "discarded": 0,
+      "seed": "59",
+      "recheckToken": null,
+      "counterexample": null
+    }
+  ],
+  "replay": [
+    {
+      "obligationId": "OBL-REPLAY-01",
+      "traceId": "TRACE-FIXTURE-01",
+      "status": "pending",
+      "reachedSteps": [],
+      "unmappedActions": [],
+      "unobservableStates": []
+    }
+  ],
+  "concurrency": [
+    {
+      "obligationId": "OBL-PG-01",
+      "seed": "59",
+      "plannedCheckpoints": [
+        "both-read",
+        "first-commit",
+        "second-conflict"
+      ],
+      "observedCheckpoints": [],
+      "status": "pending"
+    }
+  ],
+  "codeCoverage": {
+    "status": "pending",
+    "reportPath": null
+  },
+  "implementationMutation": {
+    "status": "pending",
+    "reportPath": null,
+    "scope": null
+  },
+  "exclusions": [],
+  "failures": []
+}

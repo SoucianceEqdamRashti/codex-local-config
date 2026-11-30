@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "verificationPlan": "Delivery.json",
+  "mutations": [
+    {
+      "id": "repeat-effect",
+      "category": "duplicate-effect",
+      "action": "Deliver",
+      "requirementIds": [
+        "REQ-DELIVERY"
+      ],
+      "intentIds": [
+        "INTENT-AtMostOnce"
+      ],
+      "propertyIds": [
+        "PROP-AtMostOnce"
+      ],
+      "critical": true,
+      "rationale": "duplicate-effect in Deliver.",
+      "disposition": "run",
+      "before": "IF remembered THEN effects ELSE effects + 1",
+      "after": "effects + 1"
+    }
+  ]
+}

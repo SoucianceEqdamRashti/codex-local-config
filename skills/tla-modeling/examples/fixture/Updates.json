@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "module": "Updates.tla",
+  "config": "Updates.cfg",
+  "dependencies": [],
+  "context": [
+    "FIXTURE.md"
+  ],
+  "bounds": "Two clients with one read and at most one accepted commit each.",
+  "fairness": "Safety only. No fairness assumption.",
+  "assumptions": [
+    "Illustrative fixture. IDs and model scope are synthetic."
+  ],
+  "properties": [
+    {
+      "id": "PROP-NoLostUpdate",
+      "operator": "NoLostUpdate",
+      "kind": "invariant",
+      "requirementIds": [
+        "REQ-UPDATE"
+      ],
+      "intentIds": [
+        "INTENT-NoLostUpdate"
+      ]
+    }
+  ]
+}

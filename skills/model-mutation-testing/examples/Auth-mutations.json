@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "verificationPlan": "Auth.json",
+  "mutations": [
+    {
+      "id": "accept-revoked",
+      "category": "incorrect-authorization",
+      "action": "Call",
+      "requirementIds": [
+        "REQ-AUTH"
+      ],
+      "intentIds": [
+        "INTENT-AuthorizedEffect"
+      ],
+      "propertyIds": [
+        "PROP-AuthorizedEffect"
+      ],
+      "critical": true,
+      "rationale": "incorrect-authorization in Call.",
+      "disposition": "run",
+      "before": "Call == /\\ key = \"valid\"",
+      "after": "Call == /\\ key # \"unknown\""
+    },
+    {
+      "id": "deny-all",
+      "category": "incorrect-authorization",
+      "action": "Call",
+      "requirementIds": [
+        "REQ-AUTH"
+      ],
+      "intentIds": [
+        "INTENT-AuthorizedEffect"
+      ],
+      "propertyIds": [
+        "PROP-AuthorizedEffect"
+      ],
+      "critical": false,
+      "rationale": "Safety alone allows denial of every request. Add a valid-key success witness or progress requirement if required.",
+      "disposition": "run",
+      "before": "Call == /\\ key = \"valid\"",
+      "after": "Call == /\\ FALSE"
+    },
+    {
+      "id": "bad-syntax",
+      "category": "invalid-control",
+      "action": "Call",
+      "requirementIds": [
+        "REQ-AUTH"
+      ],
+      "intentIds": [
+        "INTENT-AuthorizedEffect"
+      ],
+      "propertyIds": [
+        "PROP-AuthorizedEffect"
+      ],
+      "critical": false,
+      "rationale": "invalid-control in Call.",
+      "disposition": "run",
+      "before": "Call == /\\ key = \"valid\"",
+      "after": "Call == ("
+    },
+    {
+      "id": "empty-key",
+      "category": "missing-validation",
+      "action": "Call",
+      "requirementIds": [
+        "REQ-AUTH"
+      ],
+      "intentIds": [
+        "INTENT-AuthorizedEffect"
+      ],
+      "propertyIds": [
+        "PROP-AuthorizedEffect"
+      ],
+      "critical": false,
+      "rationale": "missing-validation in Call.",
+      "disposition": "exclude",
+      "review": {
+        "reviewer": "fixture-author",
+        "rationale": "The abstract key classes do not distinguish malformed input.",
+        "evidence": "FIXTURE.md"
+      }
+    }
+  ]
+}

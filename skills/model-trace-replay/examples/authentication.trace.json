@@ -1,0 +1,32 @@
+{
+  "#meta": {
+    "format": "ITF"
+  },
+  "vars": [
+    "status",
+    "rows"
+  ],
+  "states": [
+    {
+      "#meta": {
+        "index": 0
+      },
+      "status": 0,
+      "rows": 0
+    },
+    {
+      "#meta": {
+        "index": 1
+      },
+      "status": 401,
+      "rows": 0
+    },
+    {
+      "#meta": {
+        "index": 2
+      },
+      "status": 201,
+      "rows": 1
+    }
+  ]
+}

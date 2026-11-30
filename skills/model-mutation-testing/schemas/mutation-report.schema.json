@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "inputs",
+    "artifacts",
+    "originalPreserved",
+    "obligationStatus",
+    "policyStatus",
+    "diagnostic",
+    "baseline",
+    "mutations"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    },
+    "originalPreserved": {
+      "type": "boolean"
+    },
+    "obligationStatus": {
+      "enum": [
+        "passed",
+        "failed",
+        "pending",
+        "blocked"
+      ]
+    },
+    "policyStatus": {
+      "const": "pending"
+    },
+    "diagnostic": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "baseline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "outcome",
+        "resultPath"
+      ],
+      "properties": {
+        "outcome": {
+          "enum": [
+            "passed",
+            "violation",
+            "invalid",
+            "timeout",
+            "tool-error",
+            "blocked"
+          ]
+        },
+        "resultPath": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "mutations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "obligation",
+          "status",
+          "reason",
+          "mutantHash",
+          "resultPath",
+          "counterexample",
+          "violation",
+          "violatedProperty"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+          },
+          "obligation": {
+            "type": "object"
+          },
+          "status": {
+            "enum": [
+              "detected",
+              "surviving",
+              "equivalent",
+              "invalid",
+              "timeout",
+              "tool-error",
+              "unexecuted",
+              "unresolved"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mutantHash": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            ]
+          },
+          "resultPath": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "counterexample": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "violation": {
+            "enum": [
+              null,
+              "safety",
+              "liveness",
+              "deadlock"
+            ]
+          },
+          "violatedProperty": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    }
+  }
+}

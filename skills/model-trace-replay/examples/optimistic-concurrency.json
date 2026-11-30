@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "illustrative": true,
+  "traceId": "TRACE-optimistic-concurrency",
+  "format": "tlc-json",
+  "origin": "fixture",
+  "toolVersion": "Synthetic layout fixture",
+  "command": "Hand-authored fixture",
+  "seed": null,
+  "modelSource": "model-fixture.md",
+  "modelRevision": "fixture-v1",
+  "tracePath": "optimistic-concurrency.trace.json",
+  "inputs": {
+    "model-fixture.md": "f0f3dab9f0768725d96397849a6765d409dee9c0f592ba0bee4021e90102e27b",
+    "optimistic-concurrency.trace.json": "0c77910fb28a9cb39fb52e4264d2afeb360933b48ee95bab6f349fc60e9a3b05"
+  },
+  "requirements": [
+    "REQ-optimistic-concurrency"
+  ],
+  "properties": [
+    "INV-optimistic-concurrency"
+  ],
+  "actionSequence": [
+    "FirstWrite",
+    "StaleWrite"
+  ],
+  "actionMappings": [
+    {
+      "schemaVersion": 1,
+      "action": "FirstWrite",
+      "classification": "controllable",
+      "channel": "http",
+      "operation": "Start writer A with version 4",
+      "reason": "Controllable through the documented integration harness."
+    },
+    {
+      "schemaVersion": 1,
+      "action": "StaleWrite",
+      "classification": "controllable",
+      "channel": "http",
+      "operation": "Start writer B with version 4",
+      "reason": "Controllable through the documented integration harness."
+    }
+  ],
+  "stateMappings": [
+    {
+      "schemaVersion": 1,
+      "variable": "status",
+      "classification": "observable",
+      "channel": "http",
+      "observation": "Read status from the http boundary.",
+      "reason": "Available to the isolated integration harness."
+    },
+    {
+      "schemaVersion": 1,
+      "variable": "version",
+      "classification": "observable",
+      "channel": "database",
+      "observation": "Read version from the database boundary.",
+      "reason": "Available to the isolated integration harness."
+    }
+  ],
+  "obligation": {
+    "schemaVersion": 1,
+    "id": "REPLAY-optimistic-concurrency",
+    "traceId": "TRACE-optimistic-concurrency",
+    "requirements": [
+      "REQ-optimistic-concurrency"
+    ],
+    "properties": [
+      "INV-optimistic-concurrency"
+    ],
+    "risk": "high",
+    "rationale": "Exercise a requirement-relevant outcome and its durable effects.",
+    "arrange": [
+      "Seed version 4 and capture it independently for both writers."
+    ],
+    "schedule": [
+      {
+        "steps": [
+          1,
+          2
+        ],
+        "barrier": "Hold B after request admission until A commits. Await both responses.",
+        "timeoutMs": 5000
+      }
+    ],
+    "assertions": [
+      {
+        "stateIndex": 1,
+        "variable": "status",
+        "expected": "status = 200",
+        "oracleSource": "Illustrative acceptance contract: Writer A receives HTTP 200 and commits version 5"
+      },
+      {
+        "stateIndex": 1,
+        "variable": "version",
+        "expected": "version = 5",
+        "oracleSource": "Illustrative acceptance contract: Writer A receives HTTP 200 and commits version 5"
+      },
+      {
+        "stateIndex": 2,
+        "variable": "status",
+        "expected": "status = 409",
+        "oracleSource": "Illustrative acceptance contract: Writer B receives HTTP 409 and the row remains at version 5"
+      },
+      {
+        "stateIndex": 2,
+        "variable": "version",
+        "expected": "version = 5",
+        "oracleSource": "Illustrative acceptance contract: Writer B receives HTTP 409 and the row remains at version 5"
+      }
+    ],
+    "cleanup": "Cancel outstanding operations and dispose isolated fixtures.",
+    "disposition": "replay",
+    "limitations": [
+      "Synthetic trace with illustrative contract."
+    ]
+  }
+}

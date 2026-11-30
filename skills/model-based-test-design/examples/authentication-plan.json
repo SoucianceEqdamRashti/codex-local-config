@@ -1,0 +1,453 @@
+{
+  "schemaVersion": 1,
+  "illustrative": true,
+  "requirementsPath": "requirements.json",
+  "architecturePaths": [
+    "architecture.md"
+  ],
+  "inputs": {
+    "coverage-policy.yaml": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "modelInputs": [],
+  "targets": [
+    {
+      "id": "AUTH-DENIAL",
+      "kind": "requirement",
+      "requirements": [
+        "AUTH-DENIAL"
+      ],
+      "source": "requirements.json"
+    },
+    {
+      "id": "AUTH-DENIAL-AC1",
+      "kind": "acceptance",
+      "requirements": [
+        "AUTH-DENIAL"
+      ],
+      "source": "requirements.json"
+    },
+    {
+      "id": "AUTH-DENIAL-P1",
+      "kind": "invariant",
+      "requirements": [
+        "AUTH-DENIAL"
+      ],
+      "source": "requirements.json"
+    },
+    {
+      "id": "AUTH-ISOLATION",
+      "kind": "requirement",
+      "requirements": [
+        "AUTH-ISOLATION"
+      ],
+      "source": "requirements.json"
+    },
+    {
+      "id": "AUTH-ISOLATION-AC1",
+      "kind": "acceptance",
+      "requirements": [
+        "AUTH-ISOLATION"
+      ],
+      "source": "requirements.json"
+    },
+    {
+      "id": "AUTH-ISOLATION-P1",
+      "kind": "invariant",
+      "requirements": [
+        "AUTH-ISOLATION"
+      ],
+      "source": "requirements.json"
+    },
+    {
+      "id": "AUTH-CHALLENGE",
+      "kind": "requirement",
+      "requirements": [
+        "AUTH-CHALLENGE"
+      ],
+      "source": "requirements.json"
+    },
+    {
+      "id": "AUTH-CHALLENGE-AC1",
+      "kind": "acceptance",
+      "requirements": [
+        "AUTH-CHALLENGE"
+      ],
+      "source": "requirements.json"
+    },
+    {
+      "id": "AUTH-MULTIPLICITY",
+      "kind": "requirement",
+      "requirements": [
+        "AUTH-MULTIPLICITY"
+      ],
+      "source": "requirements.json"
+    },
+    {
+      "id": "AUTH-MULTIPLICITY-AC1",
+      "kind": "acceptance",
+      "requirements": [
+        "AUTH-MULTIPLICITY"
+      ],
+      "source": "requirements.json"
+    },
+    {
+      "id": "AUTH-MULTIPLICITY-P1",
+      "kind": "invariant",
+      "requirements": [
+        "AUTH-MULTIPLICITY"
+      ],
+      "source": "requirements.json"
+    },
+    {
+      "id": "AUTH-FORMAT",
+      "kind": "requirement",
+      "requirements": [
+        "AUTH-FORMAT"
+      ],
+      "source": "requirements.json"
+    },
+    {
+      "id": "AUTH-FORMAT-AC1",
+      "kind": "acceptance",
+      "requirements": [
+        "AUTH-FORMAT"
+      ],
+      "source": "requirements.json"
+    },
+    {
+      "id": "AUTH-FORMAT-P1",
+      "kind": "invariant",
+      "requirements": [
+        "AUTH-FORMAT"
+      ],
+      "source": "requirements.json"
+    },
+    {
+      "id": "AUTH-MEMBERSHIP",
+      "kind": "requirement",
+      "requirements": [
+        "AUTH-MEMBERSHIP"
+      ],
+      "source": "requirements.json"
+    },
+    {
+      "id": "AUTH-MEMBERSHIP-AC1",
+      "kind": "acceptance",
+      "requirements": [
+        "AUTH-MEMBERSHIP"
+      ],
+      "source": "requirements.json"
+    },
+    {
+      "id": "AUTH-MEMBERSHIP-P1",
+      "kind": "invariant",
+      "requirements": [
+        "AUTH-MEMBERSHIP"
+      ],
+      "source": "requirements.json"
+    },
+    {
+      "id": "AUTH-ADMISSION",
+      "kind": "requirement",
+      "requirements": [
+        "AUTH-ADMISSION"
+      ],
+      "source": "requirements.json"
+    },
+    {
+      "id": "AUTH-ADMISSION-AC1",
+      "kind": "acceptance",
+      "requirements": [
+        "AUTH-ADMISSION"
+      ],
+      "source": "requirements.json"
+    },
+    {
+      "id": "AUTH-ADMISSION-P1",
+      "kind": "invariant",
+      "requirements": [
+        "AUTH-ADMISSION"
+      ],
+      "source": "requirements.json"
+    }
+  ],
+  "domains": [
+    {
+      "id": "credentials",
+      "requirements": [
+        "AUTH-DENIAL",
+        "AUTH-ADMISSION",
+        "AUTH-MEMBERSHIP"
+      ],
+      "factors": {
+        "credential": [
+          "missing",
+          "permitted",
+          "unlisted"
+        ],
+        "route": [
+          "protected",
+          "public"
+        ]
+      },
+      "forbidden": [
+        {
+          "route": "public"
+        }
+      ],
+      "exhaustiveLimit": 8
+    }
+  ],
+  "obligations": [
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "TEST-AUTH-DENIAL",
+        "requirements": [
+          "AUTH-DENIAL",
+          "AUTH-ADMISSION",
+          "AUTH-MEMBERSHIP"
+        ],
+        "targets": [
+          "AUTH-DENIAL",
+          "AUTH-DENIAL-AC1",
+          "AUTH-DENIAL-P1"
+        ],
+        "risk": "high",
+        "rationale": "Omitted credentials could otherwise grant protected access",
+        "arrange": [
+          "The API key allowlist contains key A only"
+        ],
+        "act": [
+          "A caller sends a protected request without an API key"
+        ],
+        "assert": [
+          "The response status is 401",
+          "The caller receives HTTP 401."
+        ],
+        "oracleSource": "AUTH-DENIAL-AC1",
+        "domainId": "credentials",
+        "assignment": {
+          "credential": "missing",
+          "route": "protected"
+        }
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "TEST-AUTH-ISOLATION",
+        "requirements": [
+          "AUTH-ISOLATION"
+        ],
+        "targets": [
+          "AUTH-ISOLATION",
+          "AUTH-ISOLATION-AC1",
+          "AUTH-ISOLATION-P1"
+        ],
+        "risk": "critical",
+        "rationale": "A denied request could otherwise cause a durable write",
+        "arrange": [
+          "The product store has a known starting state"
+        ],
+        "act": [
+          "A caller submits a valid create body without an API key"
+        ],
+        "assert": [
+          "The product rows and identity sequence match the starting snapshot",
+          "The product rows and identity sequence remain unchanged."
+        ],
+        "oracleSource": "AUTH-ISOLATION-AC1"
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "TEST-AUTH-CHALLENGE",
+        "requirements": [
+          "AUTH-CHALLENGE"
+        ],
+        "targets": [
+          "AUTH-CHALLENGE",
+          "AUTH-CHALLENGE-AC1"
+        ],
+        "risk": "medium",
+        "rationale": "Client integration depends on a predictable challenge",
+        "arrange": [
+          "A protected route requires an API key"
+        ],
+        "act": [
+          "An unauthenticated caller requests the route"
+        ],
+        "assert": [
+          "WWW-Authenticate contains exactly one bare ApiKey challenge",
+          "The response contains exactly one ApiKey challenge."
+        ],
+        "oracleSource": "AUTH-CHALLENGE-AC1"
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "TEST-AUTH-MULTIPLICITY",
+        "requirements": [
+          "AUTH-MULTIPLICITY"
+        ],
+        "targets": [
+          "AUTH-MULTIPLICITY",
+          "AUTH-MULTIPLICITY-AC1",
+          "AUTH-MULTIPLICITY-P1"
+        ],
+        "risk": "high",
+        "rationale": "Omitted credentials could otherwise grant protected access",
+        "arrange": ["Seed an isolated product and configure the test allowlist."],
+        "act": [
+          "A protected lookup carries both an allowlisted key and a second value"
+        ],
+        "assert": [
+          "The response status is 401",
+          "The response status is 401"
+        ],
+        "oracleSource": "AUTH-MULTIPLICITY-AC1"
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "TEST-AUTH-FORMAT",
+        "requirements": [
+          "AUTH-FORMAT"
+        ],
+        "targets": [
+          "AUTH-FORMAT",
+          "AUTH-FORMAT-AC1",
+          "AUTH-FORMAT-P1"
+        ],
+        "risk": "high",
+        "rationale": "Omitted credentials could otherwise grant protected access",
+        "arrange": ["Seed an isolated product and configure the test allowlist."],
+        "act": [
+          "A protected lookup sends a malformed key whose digest is configured"
+        ],
+        "assert": [
+          "The response status is 401",
+          "The response status is 401"
+        ],
+        "oracleSource": "AUTH-FORMAT-AC1"
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "TEST-AUTH-MEMBERSHIP",
+        "requirements": [
+          "AUTH-DENIAL",
+          "AUTH-ADMISSION",
+          "AUTH-MEMBERSHIP"
+        ],
+        "targets": [
+          "AUTH-MEMBERSHIP",
+          "AUTH-MEMBERSHIP-AC1",
+          "AUTH-MEMBERSHIP-P1"
+        ],
+        "risk": "high",
+        "rationale": "Omitted credentials could otherwise grant protected access",
+        "arrange": ["Seed an isolated product and configure the test allowlist."],
+        "act": [
+          "A protected lookup supplies an unlisted well-formed key"
+        ],
+        "assert": [
+          "The response status is 401",
+          "The response status is 401"
+        ],
+        "oracleSource": "AUTH-MEMBERSHIP-AC1",
+        "domainId": "credentials",
+        "assignment": {
+          "credential": "unlisted",
+          "route": "protected"
+        }
+      }
+    },
+    {
+      "kind": "deterministic-case",
+      "record": {
+        "schemaVersion": 1,
+        "id": "TEST-AUTH-ADMISSION",
+        "requirements": [
+          "AUTH-DENIAL",
+          "AUTH-ADMISSION",
+          "AUTH-MEMBERSHIP"
+        ],
+        "targets": [
+          "AUTH-ADMISSION",
+          "AUTH-ADMISSION-AC1",
+          "AUTH-ADMISSION-P1"
+        ],
+        "risk": "high",
+        "rationale": "Omitted credentials could otherwise grant protected access",
+        "arrange": ["Seed an isolated product and configure the test allowlist."],
+        "act": [
+          "A caller supplies key A alone for a lookup of a seeded product with A allowlisted"
+        ],
+        "assert": [
+          "The response is 200 and contains that product",
+          "The response is 200 and contains that product"
+        ],
+        "oracleSource": "AUTH-ADMISSION-AC1",
+        "domainId": "credentials",
+        "assignment": {
+          "credential": "permitted",
+          "route": "protected"
+        }
+      }
+    },
+    {
+      "kind": "mutation-obligation",
+      "record": {
+        "schemaVersion": 1,
+        "id": "MUT-AUTH-DENIAL",
+        "requirements": [
+          "AUTH-DENIAL",
+          "AUTH-ADMISSION",
+          "AUTH-MEMBERSHIP"
+        ],
+        "targets": [
+          "AUTH-DENIAL",
+          "AUTH-DENIAL-AC1",
+          "AUTH-DENIAL-P1"
+        ],
+        "risk": "high",
+        "rationale": "Omitted credentials could otherwise grant protected access",
+        "arrange": [
+          "The API key allowlist contains key A only"
+        ],
+        "act": [
+          "A caller sends a protected request without an API key"
+        ],
+        "assert": [
+          "The response status is 401",
+          "The caller receives HTTP 401."
+        ],
+        "oracleSource": "AUTH-DENIAL-AC1",
+        "scope": "implementation",
+        "mutation": "Permit a protected request with a missing credential.",
+        "detectionObligations": [
+          "TEST-AUTH-DENIAL"
+        ],
+        "minimumScore": 90
+      }
+    }
+  ],
+  "emptyMetrics": {
+    "identifiedBoundaryCoverage": "Fixture covers named partitions only.",
+    "requiredTransitionCoverage": "Fixture uses independent request outcomes.",
+    "counterexampleCoverage": "No checker counterexample was supplied."
+  },
+  "improvementIteration": 0
+}

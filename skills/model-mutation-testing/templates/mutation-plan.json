@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "verificationPlan": "Updates.json",
+  "mutations": [
+    {
+      "id": "omit-version-match",
+      "category": "lost-update",
+      "action": "Commit",
+      "requirementIds": [
+        "REQ-UPDATE"
+      ],
+      "intentIds": [
+        "INTENT-NoLostUpdate"
+      ],
+      "propertyIds": [
+        "PROP-NoLostUpdate"
+      ],
+      "critical": true,
+      "rationale": "lost-update in Commit.",
+      "disposition": "run",
+      "before": "/\\ seen[c] = version",
+      "after": "/\\ TRUE"
+    }
+  ]
+}

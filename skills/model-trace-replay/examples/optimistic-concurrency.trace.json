@@ -1,0 +1,71 @@
+{
+  "vars": [
+    "status",
+    "version"
+  ],
+  "counterexample": {
+    "state": [
+      [
+        1,
+        {
+          "status": 0,
+          "version": 4
+        }
+      ],
+      [
+        2,
+        {
+          "status": 200,
+          "version": 5
+        }
+      ],
+      [
+        3,
+        {
+          "status": 409,
+          "version": 5
+        }
+      ]
+    ],
+    "action": [
+      [
+        [
+          1,
+          {
+            "status": 0,
+            "version": 4
+          }
+        ],
+        {
+          "name": "FirstWrite"
+        },
+        [
+          2,
+          {
+            "status": 200,
+            "version": 5
+          }
+        ]
+      ],
+      [
+        [
+          2,
+          {
+            "status": 200,
+            "version": 5
+          }
+        ],
+        {
+          "name": "StaleWrite"
+        },
+        [
+          3,
+          {
+            "status": 409,
+            "version": 5
+          }
+        ]
+      ]
+    ]
+  }
+}
