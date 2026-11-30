@@ -1,0 +1,254 @@
+{
+  "schemaVersion": 2,
+  "title": "Illustrative transactional outbox requirements",
+  "readiness": "ready",
+  "sourceRefs": [
+    "Illustrative order and event delivery contract"
+  ],
+  "coveragePolicy": {
+    "path": "coverage-policy.yaml",
+    "status": "not-applicable",
+    "sha256": null
+  },
+  "requirements": [
+    {
+      "id": "OUTBOX-ATOMIC",
+      "pattern": "event-driven",
+      "statement": "When an order creation transaction commits, Order service shall make the order and its pending event durable together.",
+      "system": "Order service",
+      "actors": [
+        "Order client",
+        "Order store"
+      ],
+      "preconditions": [
+        "The create command is valid"
+      ],
+      "observableOutcomes": [
+        "Durable order and event intent become visible as one atomic outcome."
+      ],
+      "prohibitedOutcomes": [
+        "An order becomes durable without its event intent.",
+        "An event intent becomes durable without its order."
+      ],
+      "temporalExpectations": [],
+      "failureSemantics": [],
+      "acceptanceCriteria": [
+        {
+          "id": "OUTBOX-ATOMIC-AC2",
+          "given": [
+            "A valid creation command for a new order"
+          ],
+          "when": "The order transaction commits",
+          "then": "Both the order and its pending event are visible from an independent database connection",
+          "evidence": "Transactional integration test at successful commit"
+        }
+      ],
+      "risk": {
+        "level": "critical",
+        "rationale": "A partial commit can lose a required downstream event or publish an event for a nonexistent order"
+      },
+      "formalVerification": {
+        "applicability": "candidate",
+        "drivers": [
+          "atomicity",
+          "shared-state",
+          "failure-recovery"
+        ],
+        "rationale": "Explore transaction visibility and failures before and after commit.",
+        "propertyIntent": [
+          {
+            "id": "OUTBOX-ATOMIC-P1",
+            "classification": "safety",
+            "statement": "An order and its event intent become durable together."
+          }
+        ]
+      },
+      "assumptions": [],
+      "unresolvedQuestionIds": [],
+      "earsClauses": {
+        "trigger": "an order creation transaction commits",
+        "response": "make the order and its pending event durable together"
+      }
+    },
+    {
+      "id": "OUTBOX-ROLLBACK",
+      "pattern": "unwanted-behavior",
+      "statement": "If an order creation transaction fails before commit, then Order service shall leave neither the order nor its pending event durable.",
+      "system": "Order service",
+      "actors": [
+        "Order client",
+        "Order store"
+      ],
+      "preconditions": [],
+      "observableOutcomes": [
+        "An independent connection observes neither record"
+      ],
+      "prohibitedOutcomes": [
+        "Either record remains durable after rollback."
+      ],
+      "temporalExpectations": [],
+      "failureSemantics": [],
+      "acceptanceCriteria": [
+        {
+          "id": "OUTBOX-ROLLBACK-AC1",
+          "given": [],
+          "when": "A controlled failure interrupts the transaction before commit",
+          "then": "An independent connection observes neither record",
+          "evidence": "Integration test at the observable boundary"
+        }
+      ],
+      "risk": {
+        "level": "critical",
+        "rationale": "A partial commit can lose a required downstream event or publish an event for a nonexistent order"
+      },
+      "formalVerification": {
+        "applicability": "candidate",
+        "drivers": [
+          "atomicity",
+          "shared-state",
+          "failure-recovery"
+        ],
+        "rationale": "Explore transaction visibility and failures before and after commit.",
+        "propertyIntent": [
+          {
+            "id": "OUTBOX-ROLLBACK-P1",
+            "classification": "safety",
+            "statement": "A rolled-back transaction leaves neither record durable."
+          }
+        ]
+      },
+      "assumptions": [],
+      "unresolvedQuestionIds": [],
+      "earsClauses": {
+        "unwantedCondition": "an order creation transaction fails before commit",
+        "response": "leave neither the order nor its pending event durable"
+      }
+    },
+    {
+      "id": "OUTBOX-DELIVERY",
+      "pattern": "combined",
+      "statement": "While the event relay and broker are available, when a committed pending event is eligible for delivery, Order service shall eventually publish it to the broker.",
+      "system": "Order service",
+      "actors": [
+        "Event relay",
+        "Broker"
+      ],
+      "preconditions": [
+        "Committed event intent exists",
+        "The relay and broker can make progress"
+      ],
+      "observableOutcomes": [
+        "The broker eventually receives the committed event ID."
+      ],
+      "prohibitedOutcomes": [
+        "A committed event is permanently lost after a recoverable failure."
+      ],
+      "temporalExpectations": [
+        "Delivery eventually succeeds when the relay continues taking eligible work and the broker eventually accepts it."
+      ],
+      "failureSemantics": [
+        "Retry after uncertain acknowledgement may deliver the same event ID more than once."
+      ],
+      "acceptanceCriteria": [
+        {
+          "id": "OUTBOX-DELIVERY-AC1",
+          "given": [
+            "An event is committed and the relay stopped before publishing"
+          ],
+          "when": "The relay restarts and the broker accepts publications",
+          "then": "The broker receives the event with its original ID",
+          "evidence": "Relay integration test using a controlled stop and restart"
+        }
+      ],
+      "risk": {
+        "level": "high",
+        "rationale": "A failed publication can leave downstream consumers permanently stale"
+      },
+      "formalVerification": {
+        "applicability": "candidate",
+        "drivers": [
+          "distributed-consistency",
+          "concurrency",
+          "failure-recovery"
+        ],
+        "rationale": "Analyze publication and acknowledgement as separate transitions with crash and retry.",
+        "propertyIntent": [
+          {
+            "id": "OUTBOX-DELIVERY-P1",
+            "classification": "liveness",
+            "statement": "Eligible committed events eventually reach the broker under the stated progress assumptions."
+          }
+        ]
+      },
+      "assumptions": [
+        "The broker and relay eventually recover.",
+        "The relay continues scheduling eligible events."
+      ],
+      "unresolvedQuestionIds": [],
+      "earsClauses": {
+        "state": "the event relay and broker are available",
+        "trigger": "a committed pending event is eligible for delivery",
+        "response": "eventually publish it to the broker"
+      }
+    },
+    {
+      "id": "OUTBOX-RETRY-IDENTITY",
+      "pattern": "event-driven",
+      "statement": "When the event relay republishes an event after an uncertain acknowledgement, Order service shall reuse the original event ID.",
+      "system": "Order service",
+      "actors": [
+        "Event relay",
+        "Broker"
+      ],
+      "preconditions": [],
+      "observableOutcomes": [
+        "Both deliveries carry the original event ID"
+      ],
+      "prohibitedOutcomes": [
+        "A retry is assigned a new event ID."
+      ],
+      "temporalExpectations": [],
+      "failureSemantics": [
+        "Duplicate deliveries are permitted after uncertain acknowledgement. Consumer deduplication is outside this illustrative contract."
+      ],
+      "acceptanceCriteria": [
+        {
+          "id": "OUTBOX-RETRY-IDENTITY-AC1",
+          "given": [],
+          "when": "The broker receives an event, its acknowledgement is lost, and the relay retries",
+          "then": "Both deliveries carry the original event ID",
+          "evidence": "Integration test at the observable boundary"
+        }
+      ],
+      "risk": {
+        "level": "high",
+        "rationale": "A failed publication can leave downstream consumers permanently stale"
+      },
+      "formalVerification": {
+        "applicability": "candidate",
+        "drivers": [
+          "distributed-consistency",
+          "concurrency",
+          "failure-recovery"
+        ],
+        "rationale": "Analyze publication and acknowledgement as separate transitions with crash and retry.",
+        "propertyIntent": [
+          {
+            "id": "OUTBOX-RETRY-IDENTITY-P1",
+            "classification": "safety",
+            "statement": "Republishing the same event preserves its identity."
+          }
+        ]
+      },
+      "assumptions": [],
+      "unresolvedQuestionIds": [],
+      "earsClauses": {
+        "trigger": "the event relay republishes an event after an uncertain acknowledgement",
+        "response": "reuse the original event ID"
+      }
+    }
+  ],
+  "openQuestions": [],
+  "illustrative": true,
+  "retiredRequirements": []
+}

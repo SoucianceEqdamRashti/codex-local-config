@@ -1,0 +1,403 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Requirements engineering handover",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "title": {
+      "$ref": "#/$defs/text"
+    },
+    "readiness": {
+      "enum": [
+        "ready",
+        "needs-clarification",
+        "draft"
+      ]
+    },
+    "sourceRefs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/text"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "coveragePolicy": {
+      "$ref": "#/$defs/policy"
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/requirement"
+      },
+      "minItems": 1
+    },
+    "openQuestions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/question"
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "title",
+    "readiness",
+    "sourceRefs",
+    "coveragePolicy",
+    "requirements",
+    "openQuestions"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "readiness": {
+            "const": "ready"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "openQuestions": {
+            "not": {
+              "contains": {
+                "properties": {
+                  "blocking": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          },
+          "requirements": {
+            "not": {
+              "contains": {
+                "properties": {
+                  "formalVerification": {
+                    "properties": {
+                      "applicability": {
+                        "const": "pending"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "text": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+$"
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/text"
+      },
+      "uniqueItems": true
+    },
+    "criterion": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "given": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "when": {
+          "$ref": "#/$defs/text"
+        },
+        "then": {
+          "$ref": "#/$defs/text"
+        },
+        "evidence": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "required": [
+        "id",
+        "given",
+        "when",
+        "then",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "requirement": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "pattern": {
+          "enum": [
+            "ubiquitous",
+            "event-driven",
+            "state-driven",
+            "unwanted-behavior",
+            "optional-feature",
+            "combined"
+          ]
+        },
+        "statement": {
+          "$ref": "#/$defs/text"
+        },
+        "system": {
+          "$ref": "#/$defs/text"
+        },
+        "actors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "preconditions": {
+          "$ref": "#/$defs/notes"
+        },
+        "observableOutcomes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          },
+          "minItems": 1
+        },
+        "prohibitedOutcomes": {
+          "$ref": "#/$defs/notes"
+        },
+        "temporalExpectations": {
+          "$ref": "#/$defs/notes"
+        },
+        "failureSemantics": {
+          "$ref": "#/$defs/notes"
+        },
+        "acceptanceCriteria": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/criterion"
+          },
+          "minItems": 1
+        },
+        "risk": {
+          "type": "object",
+          "properties": {
+            "level": {
+              "enum": [
+                "low",
+                "medium",
+                "high",
+                "critical"
+              ]
+            },
+            "rationale": {
+              "$ref": "#/$defs/text"
+            }
+          },
+          "required": [
+            "level",
+            "rationale"
+          ],
+          "additionalProperties": false
+        },
+        "formalVerification": {
+          "type": "object",
+          "properties": {
+            "applicability": {
+              "enum": [
+                "candidate",
+                "not-selected",
+                "pending"
+              ]
+            },
+            "drivers": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "concurrency",
+                  "shared-state",
+                  "distributed-consistency",
+                  "security",
+                  "atomicity",
+                  "failure-recovery"
+                ]
+              },
+              "uniqueItems": true
+            },
+            "rationale": {
+              "$ref": "#/$defs/text"
+            },
+            "propertyIntent": {
+              "$ref": "#/$defs/notes"
+            }
+          },
+          "required": [
+            "applicability",
+            "drivers",
+            "rationale",
+            "propertyIntent"
+          ],
+          "additionalProperties": false
+        },
+        "assumptions": {
+          "$ref": "#/$defs/notes"
+        },
+        "unresolvedQuestionIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "id",
+        "pattern",
+        "statement",
+        "system",
+        "actors",
+        "preconditions",
+        "observableOutcomes",
+        "prohibitedOutcomes",
+        "temporalExpectations",
+        "failureSemantics",
+        "acceptanceCriteria",
+        "risk",
+        "formalVerification",
+        "assumptions",
+        "unresolvedQuestionIds"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "formalVerification": {
+                "properties": {
+                  "applicability": {
+                    "const": "candidate"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "formalVerification": {
+                "properties": {
+                  "drivers": {
+                    "minItems": 1
+                  },
+                  "propertyIntent": {
+                    "minItems": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "policy": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "const": "coverage-policy.yaml"
+        },
+        "status": {
+          "enum": [
+            "approved",
+            "unapproved",
+            "missing",
+            "not-applicable"
+          ]
+        },
+        "sha256": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          ]
+        }
+      },
+      "required": [
+        "path",
+        "status",
+        "sha256"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "approved",
+                  "unapproved"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "sha256": {
+                "type": "string"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "sha256": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "question": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "question": {
+          "$ref": "#/$defs/text"
+        },
+        "impact": {
+          "$ref": "#/$defs/text"
+        },
+        "blocking": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "question",
+        "impact",
+        "blocking"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

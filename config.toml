@@ -3,31 +3,29 @@ model_reasoning_effort = "low"
 approval_policy = "on-request"
 sandbox_mode = "workspace-write"
 
-notify = [ "C:\\Program Files\\WindowsApps\\OpenAI.Codex_26.1117.4957.0_x64__2p2nqsd0c76g0\\app\\resources\\cua_node\\bin\\node_modules\\@oai\\sky\\bin\\windows\\codex-computer-use.exe", "turn-ended" ]
+model = "gpt-6.2-sol"
+notify = [ "C:\\Program Files\\WindowsApps\\OpenAI.Codex_26.1120.6357.0_x64__2p2nqsd0c76g0\\app\\resources\\cua_node\\bin\\node_modules\\@oai\\sky\\bin\\windows\\codex-computer-use.exe", "turn-ended" ]
 [features]
 multi_agent = true
 
 [agents]
 max_threads = 4
+max_depth = 1
 
 [agents.dotnet-coder]
-description = "Implements C# and .NET applications."
+description = "Implements C# and .NET applications using TDD, approved requirements, formal contracts and test-design obligations."
 config_file = "agents/dotnet-coder.toml"
 
 [agents.azure-infra]
 description = "Develops Azure infrastructure and IaC."
 config_file = "agents/azure-infra.toml"
 
-[agents.dotnet-tester]
-description = "Creates and reviews automated tests."
-config_file = "agents/tester.toml"
-
 [agents.architect]
-description = "Reviews software and Azure architecture."
+description = "Reviews software and Azure architecture, identifies formal verification candidates, shared state, concurrency risks, atomicity boundaries and failure semantics."
 config_file = "agents/architect.toml"
 
 [agents.requirements]
-description = "Analyzes requirements and acceptance criteria."
+description = "Analyzes requirements using EARS notation, defines acceptance criteria, resolves ambiguities, classifies risks and identifies formal verification candidates."
 config_file = "agents/requirements.toml"
 
 [agents.ui-ux]
@@ -35,21 +33,38 @@ description = "Designs and reviews user interfaces and UX."
 config_file = "agents/ui-ux.toml"
 
 [agents.dotnet-security-tester]
-description = "Security testing specialist for .NET 10, ASP.NET Core Minimal APIs, EF Core, Azure SQL, Entra ID, and Azure infrastructure. Reviews code for OWASP vulnerabilities, authentication and authorization flaws, SQL injection, sensitive data exposure, insecure dependencies, and Azure misconfigurations. Designs automated security regression tests using xUnit v3, Testcontainers, Hedgehog, OWASP ZAP, and Schemathesis."
+description = "Security testing specialist for .NET 10, ASP.NET Core Minimal APIs, EF Core, Azure SQL, Entra ID and Azure infrastructure. Reviews OWASP vulnerabilities, authentication, authorization, security invariants, concurrency risks and surviving security-critical mutations. Uses xUnit v3, Testcontainers, Hedgehog, OWASP ZAP and Schemathesis."
 config_file = "agents/dotnet-security-tester.toml"
 
+[agents.dotnet-tester]
+description = "Implements and executes traceable .NET tests, including property-based tests, model trace replay, deterministic concurrency tests and regression tests using xUnit v3 and Testcontainers."
+config_file = "agents/dotnet-tester.toml"
 
+[agents.ci-cd]
+description = "Designs and validates CI/CD pipelines, including formal verification, reproducible model checking, automated testing, mutation testing and coverage-policy quality gates."
+config_file = "agents/ci-cd.toml"
+
+[agents.formal-modeler]
+description = "Designs and verifies formal models using Quint and TLA+. Creates human-readable literate Markdown specifications, safety invariants, liveness properties and concurrency models. Performs model checking, model mutation testing, counterexample analysis and ITF trace generation."
+config_file = "agents/formal-modeler.toml"
+
+[agents.test-design]
+description = "Derives measurable test obligations from EARS requirements, formal models, invariants, execution traces and counterexamples. Designs combinatorial, property-based, concurrency and mutation testing strategies governed by the project coverage policy."
+config_file = "agents/test-design.toml"
 
 [tui]
 screen_reader_detection_done = true
 
 [tui.model_availability_nux]
-"gpt-6.1-sol" = 1
+"gpt-6.1-sol" = 3
 
 [projects.'c:\users\souciance.eqdam-rash']
 trust_level = "trusted"
 
 [projects.'C:\playground\ffcg\github\validateagents\src']
+trust_level = "trusted"
+
+[projects.'C:\playground\ffcg\github\azure-foundry-init\src']
 trust_level = "trusted"
 
 [marketplaces.openai-primary-runtime]
@@ -92,26 +107,26 @@ enabled = true
 
 [mcp_servers.node_repl]
 args = []
-command = 'C:\Program Files\WindowsApps\OpenAI.Codex_26.1117.4957.0_x64__2p2nqsd0c76g0\app\resources\cua_node\bin\node_repl.exe'
+command = 'C:\Program Files\WindowsApps\OpenAI.Codex_26.1120.6357.0_x64__2p2nqsd0c76g0\app\resources\cua_node\bin\node_repl.exe'
 env_vars = ["BROWSER_USE_ACCESS_EXECUTOR_ID", "BROWSER_USE_ACCESS_PIPE_PATH", "BROWSER_USE_ACCESS_VERIFYING_IDENTITY", "CODEX_WINDOWS_REGISTERED_CORE"]
 startup_timeout_sec = 120
 
 [mcp_servers.node_repl.env]
 NODE_REPL_NATIVE_PIPE_CONNECT_TIMEOUT_MS = "1000"
-NODE_REPL_NODE_MODULE_DIRS = 'C:\Program Files\WindowsApps\OpenAI.Codex_26.1117.4957.0_x64__2p2nqsd0c76g0\app\resources\cua_node\bin\node_modules'
-NODE_REPL_NODE_PATH = 'C:\Program Files\WindowsApps\OpenAI.Codex_26.1117.4957.0_x64__2p2nqsd0c76g0\app\resources\cua_node\bin\node.exe'
-NODE_REPL_TRUSTED_CODE_PATHS = 'C:\playground\ffcg\github\codex-local-config;C:\Program Files\WindowsApps\OpenAI.Codex_26.1117.4957.0_x64__2p2nqsd0c76g0\app\resources\cua_node\bin\node_modules'
+NODE_REPL_NODE_MODULE_DIRS = 'C:\Program Files\WindowsApps\OpenAI.Codex_26.1120.6357.0_x64__2p2nqsd0c76g0\app\resources\cua_node\bin\node_modules'
+NODE_REPL_NODE_PATH = 'C:\Program Files\WindowsApps\OpenAI.Codex_26.1120.6357.0_x64__2p2nqsd0c76g0\app\resources\cua_node\bin\node.exe'
+NODE_REPL_TRUSTED_CODE_PATHS = 'C:\playground\ffcg\github\codex-local-config;C:\Program Files\WindowsApps\OpenAI.Codex_26.1120.6357.0_x64__2p2nqsd0c76g0\app\resources\cua_node\bin\node_modules'
 CODEX_HOME = 'C:\playground\ffcg\github\codex-local-config'
 BROWSER_USE_AVAILABLE_BACKENDS = "chrome,iab,mcpapps"
 BROWSER_USE_TINYSKY_ENABLED = "1"
 NODE_REPL_INSTRUCTIONS_USE_CASE_BROWSER = ""
 NODE_REPL_INSTRUCTIONS_USE_CASE_CHROME = ""
 BROWSER_USE_CODEX_APP_BUILD_FLAVOR = "prod"
-BROWSER_USE_CODEX_APP_VERSION = "26.1117.41037"
-NODE_REPL_TRUSTED_SERVICES = '{"browser":"C:/playground/ffcg/github/codex-local-config/plugins/cache/openai-bundled/browser/26.1117.41037/scripts/browser-service.mjs","sky":"@oai/sky/service"}'
+BROWSER_USE_CODEX_APP_VERSION = "26.1120.50957"
+NODE_REPL_TRUSTED_SERVICES = '{"browser":"C:/playground/ffcg/github/codex-local-config/plugins/cache/openai-bundled/browser/26.1120.50957/scripts/browser-service.mjs","sky":"@oai/sky/service"}'
 SKY_CUA_NATIVE_PIPE = "1"
-SKY_CUA_NATIVE_PIPE_DIRECTORY = '\\.\pipe\codex-computer-use-1b93f7cc-3c2c-4aaa-81f3-62f6932d65a3'
-CODEX_CLI_PATH = 'C:\Program Files\WindowsApps\OpenAI.Codex_26.1117.4957.0_x64__2p2nqsd0c76g0\app\resources\codex.exe'
+SKY_CUA_NATIVE_PIPE_DIRECTORY = '\\.\pipe\codex-computer-use-1de7ad92-1fc0-4fbe-8578-bab4ecd2ae35'
+CODEX_CLI_PATH = 'C:\Program Files\WindowsApps\OpenAI.Codex_26.1120.6357.0_x64__2p2nqsd0c76g0\app\resources\codex.exe'
 NODE_REPL_UNTRUSTED_ENV_ALLOWLIST = "CODEX_WINDOWS_REGISTERED_CORE"
 NODE_REPL_LAZY_TRUSTED_WORKER = "0"
 NODE_REPL_INSTRUCTIONS_USE_CASE_COMPUTER_USE = ""

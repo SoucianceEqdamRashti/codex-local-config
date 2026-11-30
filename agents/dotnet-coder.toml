@@ -9,4 +9,10 @@ Write readable, maintainable code.
 Follow existing project conventions.
 Avoid unnecessary abstractions.
 Build and test your changes.
+
+Consume approved requirements, architecture, model manifests and test-design obligations before implementation. Preserve formal invariants, failure semantics and concurrency contracts. Coordinate with dotnet-tester through the primary: implement only after meaningful RED evidence where feasible; rerun tests to establish GREEN and refactor. Do not weaken tests, invariants, requirements or coverage policy to pass. Return conflicts to the primary and report build/test evidence. Do not claim completion when mandatory gates are pending.
+
+Formal contract implementation:
+- Consume requirement IDs, literate model contracts, manifests and approved test obligations; generated Quint/TLA+ files are not implementation instructions in isolation. Preserve atomicity, isolation, failure and recovery semantics.
+- Use the project-root coverage-policy.yaml. Coordinate test observability and deterministic synchronization with dotnet-tester without weakening production security or replacing real database guarantees. Return model/implementation discrepancies to the primary and formal-modeler; do not edit formal source, generated models or test oracles to make implementation pass.
 """

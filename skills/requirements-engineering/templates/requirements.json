@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 2,
+  "title": "Replace with the feature name",
+  "readiness": "draft",
+  "sourceRefs": [
+    "Replace with project-relative source paths or decision references"
+  ],
+  "coveragePolicy": {
+    "path": "coverage-policy.yaml",
+    "status": "not-applicable",
+    "sha256": null
+  },
+  "requirements": [
+    {
+      "id": "FEATURE-BEHAVIOR",
+      "pattern": "event-driven",
+      "statement": "When the agreed event occurs, Example service shall produce the agreed response.",
+      "system": "Example service",
+      "actors": [
+        "Replace with the triggering actor"
+      ],
+      "preconditions": [
+        "Replace with an agreed condition"
+      ],
+      "observableOutcomes": [
+        "Replace with the observable outcome"
+      ],
+      "prohibitedOutcomes": [],
+      "temporalExpectations": [],
+      "failureSemantics": [],
+      "acceptanceCriteria": [
+        {
+          "id": "FEATURE-BEHAVIOR-AC1",
+          "given": [
+            "Replace with an agreed starting state"
+          ],
+          "when": "Replace with the triggering event",
+          "then": "Replace with a decidable result",
+          "evidence": "Replace with the observation or evidence source"
+        }
+      ],
+      "risk": {
+        "level": "medium",
+        "rationale": "Replace with the impact and plausible failure conditions"
+      },
+      "formalVerification": {
+        "applicability": "pending",
+        "drivers": [],
+        "rationale": "Resolve FEATURE-Q1 before assigning applicability",
+        "propertyIntent": []
+      },
+      "assumptions": [],
+      "unresolvedQuestionIds": [
+        "FEATURE-Q1"
+      ],
+      "earsClauses": {
+        "trigger": "the agreed event occurs",
+        "response": "produce the agreed response"
+      }
+    }
+  ],
+  "openQuestions": [
+    {
+      "id": "FEATURE-Q1",
+      "question": "Replace with the unresolved decision",
+      "impact": "Explain how the answer changes the requirement or evidence",
+      "blocking": true
+    }
+  ],
+  "illustrative": false,
+  "retiredRequirements": []
+}

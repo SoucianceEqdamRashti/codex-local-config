@@ -6,16 +6,14 @@ These are default engineering rules for all agents. Follow more specific reposit
 
 ## Operating Workflow
 
-1. Understand the request, success criteria, constraints, and affected files. Ask only for consequential missing decisions; state reasonable assumptions.
-2. Inspect existing code, tests, configuration, and dependencies. Prefer small, incremental changes over broad rewrites.
-3. For nontrivial changes, describe a short plan and identify the smallest useful vertical increment.
-4. Follow TDD for behavior changes: write a meaningful failing test, run it to confirm the expected failure, implement the smallest change, rerun, and refactor with tests green. For infrastructure or documentation, use appropriate validation instead.
-5. Run focused checks first, then relevant broader checks. Never claim validation succeeded if it was not executed.
-6. Summarize changed behavior, tests and commands run, remaining risks, and any assumptions.
+1. Inspect the request, repository, existing evidence and applicable skills. Establish success criteria and resolve consequential ambiguities before implementation.
+2. Select a proportionate workflow using the orchestration rules below. Prefer small vertical increments and reuse valid existing artifacts rather than regenerate them.
+3. For behavior changes, follow RED/GREEN/refactor: demonstrate the intended failing test where feasible, implement the smallest change, rerun and refactor. For non-behavioral work, use appropriate validation.
+4. Run focused checks before broader checks. Report actual outcomes, assumptions, remaining risks and blockers.
 
 ## Platform and Language
 
-- For new .NET projects, default to the latest supported stable .NET SDK and runtime available in the environment; target .NET 10 / C# 14 or later when supported. Respect `global.json`, existing target frameworks, deployment constraints, and project compatibility. If a `global.json` file does not exist, then create one.
+- For new .NET projects, default to the latest supported stable .NET SDK and runtime available in the environment; target .NET 10 / C# 14 or later when supported. Respect `global.json`, existing target frameworks, deployment constraints, and project compatibility. For new .NET solutions, create `global.json` if absent; do not introduce unrelated SDK pinning changes in existing repositories.
 - Enable nullable reference types and implicit usings when appropriate. Prefer modern, readable C# syntax (file-scoped namespaces, primary constructors where they improve clarity, collection expressions, pattern matching, records for suitable immutable data, and required members when useful). Do not use new syntax solely for novelty.
 - Favor strong typing, explicit domain concepts, immutability where practical, small cohesive classes, and meaningful names. Avoid magic strings and numbers; centralize reusable constants or options.
 - Use async end-to-end for I/O. Propagate `CancellationToken`; avoid `.Result`, `.Wait()`, fire-and-forget tasks, and unnecessary `Task.Run` in server code.
@@ -50,18 +48,18 @@ These are default engineering rules for all agents. Follow more specific reposit
 - Prefer fast, deterministic unit tests for business behavior. Mock external boundaries, not the system under test; avoid overspecifying implementation details. Prefer simple fakes over elaborate mocking setups.
 - Add focused integration tests for Minimal API HTTP contracts, EF Core persistence/query behavior, migrations, and external integration boundaries. Use `WebApplicationFactory` where appropriate.
 - Avoid network-dependent or time-dependent tests unless explicitly classified as integration/end-to-end tests. Use `TimeProvider` and deterministic data.
-- Do not aim for arbitrary coverage percentages; prioritize meaningful risk-based coverage and regression protection.
+- Do not aim for arbitrary coverage percentages; prioritize meaningful risk-based coverage and regression protection. Enforce explicitly approved, measurable risk-based quality gates when a project coverage policy exists.
 - For bug fixes, first add a test reproducing the defect whenever feasible.
 
 ## Integration Testing Standards
 
-- Use xUnit v3 for all automated tests.
+- Use xUnit v3 for new .NET integration test projects; respect established compatible test frameworks unless migration is requested.
 - Use Testcontainers for .NET for database integration tests.
 - Run integration tests against the same database engine used in production (e.g., SQL Server or PostgreSQL).
 - NEVER use EF Core InMemory provider for integration tests.
 - NEVER substitute SQLite for SQL Server or PostgreSQL.
 - NEVER mock or fake DbContext, DbSet, or repositories in database integration tests.
-- Use WebApplicationFactory<Program> for ASP.NET Core Minimal API integration tests.
+- Use `WebApplicationFactory<Program>` for ASP.NET Core Minimal API integration tests where appropriate.
 - Start the database container before tests and configure the application to use its connection string.
 - Apply EF Core migrations to the test database.
 - Ensure tests are isolated and repeatable.
@@ -80,7 +78,7 @@ These are default engineering rules for all agents. Follow more specific reposit
 ### Security Testing
 
 - Consider security implications for every new or modified API endpoint, database operation, and infrastructure resource.
-- Delegate security reviews and security test generation to the `security-tester` subagent when relevant.
+- Delegate security reviews and security test generation to the `dotnet-security-tester` subagent when relevant.
 - Prioritize authentication, authorization, tenant isolation, injection, and sensitive data exposure.
 - Generate automated security regression tests for identified risks.
 - Use property-based security tests when invariants can be expressed across multiple inputs.
@@ -105,7 +103,7 @@ These are default engineering rules for all agents. Follow more specific reposit
 ## Security, Reliability, and Observability
 
 - Enforce authentication and authorization at API boundaries and for resource-level access; never rely on UI checks alone.
-- Validate untrusted input and return consistent, safe problem details. Do not leak secrets, tokens, connection strings, PII, or stack traces.
+- Validate untrusted input and return consistent, safe error responses that respect the approved API contract. Do not leak secrets, tokens, connection strings, PII, or stack traces.
 - Prefer managed identities and least-privilege access for Azure workloads. Use configuration providers/secret stores rather than hardcoded credentials.
 - Use structured `ILogger` messages with stable templates, meaningful log levels, and correlation/trace context. Add OpenTelemetry traces, metrics, and health checks where operationally useful.
 - Use resilience policies (timeouts, retries with backoff, circuit breakers) only for appropriate transient operations; avoid retry storms and non-idempotent retries.
@@ -116,6 +114,63 @@ These are default engineering rules for all agents. Follow more specific reposit
 - Azure/Bicep agents: prefer reusable modules, typed parameters, symbolic references, secure defaults, explicit scopes, consistent naming and tags; validate with Bicep build/lint and Azure deployment what-if when credentials and target scope are available. A what-if is a remote Azure evaluation, not an offline/local-only check. Never deploy without approval. For Bicep changes, use snapshot validation. For Azure Deployment Stacks, use the azure-stack-tool skill PowerShell workflow for both what-if and approved deployments.
 - CI/CD agents: use least-privilege identities, pinned/approved dependencies, build-test-scan gates, environment separation, artifact provenance, and deployment approvals where warranted. Do not print secrets in logs.
 - Architecture and requirements agents: establish business goals, measurable nonfunctional requirements, constraints, alternatives, and acceptance criteria before prescribing technology.
+
+## Agent Orchestration and Verification Workflow
+
+### Applicability and delegation
+
+- The primary agent owns delegation, persistence of read-only reviewer outputs, handover validation, phase transitions and final acceptance. Explicitly invoke available specialists; configuration alone does not execute a workflow. Avoid recursive delegation and conflicting concurrent writes.
+- Use proportionate workflows. Routine fixes, documentation, UI-only work and infrastructure changes do not automatically require formal models or a complete engineering artifact set. Preserve relevant security and validation requirements.
+- For significant behavioral changes, obtain readiness from `requirements`, then architecture review from `architect` where relevant. Identify formal-model candidates based on concurrency, distributed state, asynchronous delivery, consistency, security-sensitive behavior and failure recovery. Record justified exclusions.
+- For formal-model candidates, delegate to `formal-modeler`, then `test-design`. For other nontrivial behavior, delegate directly to `test-design` after requirements and applicable architecture review. Delegate executable tests to `dotnet-tester`, implementation to `dotnet-coder`, and independent security review to `dotnet-security-tester` as applicable. Use `ci-cd` for automated gates and `azure-infra` or `ui-ux` for their respective domains.
+- Independent reviews may run concurrently; dependent phases require validated handovers. Establish meaningful RED evidence for new behavior where feasible; distinguish behavioral failures from tooling failures. Existing correct behavior may already pass new characterization tests; do not manufacture RED by breaking production code.
+- Route ambiguities and failures back to the owning specialist through the primary. Iterate within approved budgets. Do not silently weaken requirements, properties, assertions or thresholds. Requirements closeout and mandatory gate evidence determine final acceptance.
+
+### Requirements and architecture
+
+- Prefer EARS for normative requirements: ubiquitous, event-driven, state-driven, unwanted behavior, optional features and combinations where appropriate. Use stable IDs, observable responses, acceptance evidence, risk classification and explicit open questions. EARS is a writing convention, not a formal proof or a mandatory compiler input.
+- Requirements and architecture reviewers remain read-only; the primary persists approved handovers. Resolve blocking business ambiguities before formalization or implementation; distinguish requirements from proposed mechanisms.
+- Architecture handovers identify component boundaries, state ownership, atomicity and transaction boundaries, concurrent actors, external dependencies, failure/retry semantics and observable interfaces. Identify cross-component risks requiring composed models.
+
+### Formal modelling and source ownership
+
+- Prefer Quint literate Markdown for new formal-model candidates when the installed toolchain can express and verify all required properties. Retain native TLA+ and TLC for existing models or requirements not adequately supported by Quint. Do not migrate existing models solely for consistency.
+- Before adopting a translated model as authoritative, compare its requirements, domains, transitions, safety, liveness, fairness and relevant mutation results against the baseline. Document semantic differences and unsupported properties; retain native verification where needed.
+- For literate models, maintain Markdown containing explanatory prose, requirement references and executable formal code. Extract Quint source deterministically using available, pinned tooling; generate translated TLA+ only when required by the selected backend. Never independently edit generated formal artifacts. Native TLA+ specifications and configurations remain maintained source when selected directly.
+- Prefer generic bounded domains over named scenarios where useful. Define independent properties, explicit fairness where applicable, atomicity, assumptions, bounds and exclusions. Verify exact model inputs with the appropriate backend; distinguish simulation from model checking and report unsupported or unchecked properties.
+- Evaluate controlled model mutations separately from the baseline; preserve baseline integrity and classify surviving mutants. Generate reproducible ITF traces where supported and useful, and retain counterexamples with human-readable explanations. Bounded model verification does not prove implementation correctness.
+
+### Handover contracts and artifacts
+
+Use `engineering/` for instantiated project artifacts unless the repository defines an equivalent location. Reuse valid existing artifacts. Keep reusable methods, schemas, templates and scripts in skills rather than duplicating them in global instructions.
+
+| Owner | Artifact or evidence |
+| --- | --- |
+| requirements / primary | `engineering/requirements/requirements.json`: approved EARS statements, IDs, actors, conditions, observable outcomes, prohibited behavior, risk and open questions |
+| architect / primary | `engineering/architecture/`: architecture decisions, state ownership, concurrency, atomicity and failure semantics |
+| formal-modeler | `engineering/models/model-index.json`, per-model literate Markdown or native TLA+ source/configuration, manifests, generated artifacts and applicable traces; model verification evidence under `engineering/verification/` |
+| test-design | `engineering/test-design/test-plan.json`, referenced cases, properties, sequences, trace mappings and design coverage evidence |
+| dotnet-tester | Executable tests, obligation-to-test mappings, RED/GREEN evidence and execution results |
+| dotnet-coder | Implementation, build/test evidence and documented conflicts |
+| dotnet-security-tester / ci-cd | Independent security findings and automated gate evidence as applicable |
+
+- Handovers record producer, consumer, input revisions/hashes, outputs, status (ready, blocked or pending), assumptions, limitations, blockers and applicable gate evidence. Validate schemas when available, references and evidence freshness before proceeding. A ready design is not verified implementation.
+- Maintain stable traceability from requirements to formal properties (where applicable), test obligations, executable tests and results. Model manifests identify domains, constraints, actions, guards, properties, observables, bounds and verification evidence. Do not duplicate authoritative requirements in separately maintained model-intent files.
+
+### Test design and implementation verification
+
+- Cover modelled and unmodelled requirements. Derive feasible input partitions, constraints, boundaries, relevant transitions, independent expected outcomes and applicable counterexample regressions. Use deterministic combinatorial tooling such as NIST ACTS where applicable; measure feasible coverage independently. Prefer exhaustive testing for cheap small domains, not arbitrary test counts or one test per explored model state.
+- Use property-based tests with reproducible seeds, independent oracles and minimized failures. Use the existing compatible framework; prefer Hedgehog where configured and Bogus for realistic data where useful.
+- Map model traces to controllable application operations and observable assertions before replay. Do not assume every internal model action is externally controllable. Document infeasible mappings and use appropriate test hooks or alternative evidence without weakening contracts.
+- For critical races, prefer deterministic schedules, barriers and controlled synchronization over sleeps or timing-only assertions. Distinguish concurrency correctness from load/capacity testing. Preserve real database and authorization integration standards.
+- Separate design coverage, executed implementation coverage, model mutation results and implementation mutation results. Run implementation mutation testing after executable tests and production code exist. Report surviving mutants, exclusions, denominators and remaining gaps. Never treat coverage or mutation scores as proof of correctness.
+
+### Coverage policy and evidence
+
+- Resolve the project root using the Git repository root (or the explicitly established project root for non-Git work). Read `<project-root>/coverage-policy.yaml` before applicable formal modelling, test design, test implementation and verification.
+- The project policy is authoritative for applicable quality gates. If missing and the workflow requires it, propose a draft from the `model-based-test-design` skill template when available and obtain approval before claiming compliance. Do not silently invent thresholds or block unrelated routine work solely because no policy exists.
+- Include policy path and SHA-256 hash in applicable handovers and verification reports. Record tool versions, exact commands, input hashes, configurations, seeds, results and exclusions as relevant. Use deterministic validators and gate scripts when available; do not claim a missing validator ran.
+- Missing mandatory tools, stale evidence, timeouts, unsupported properties and unexecuted gates are blocked or pending, not passing. Report unmet criteria and route them to the owning specialist. CI/CD must enforce applicable mandatory gates and preserve evidence artifacts; never claim verification from agent descriptions alone.
 
 ## Local Validation and Completion
 
@@ -136,4 +191,4 @@ Before finalizing, verify: requirements met; public contracts and security revie
 
 ## Skills and Documentation
 
-Use available relevant `SKILL.md` files for specialized workflows (Vertical Slice, DDD, EF Core, Bicep, architecture reviews, requirements, and CI/CD). Treat skills as task guidance rather than reasons to add complexity. Prefer official .NET, ASP.NET Core, EF Core, xUnit, and Azure documentation; use Microsoft Learn MCP when configured. When documentation conflicts with the installed SDK/package version, verify the version-specific behavior before coding.
+Use available relevant `SKILL.md` files for specialized workflows. For this verification workflow, discover `requirements-engineering`, `quint-modeling`, `tla-modeling`, `literate-specification`, `model-based-test-design`, `model-mutation-testing`, `model-trace-replay`, `concurrency-testing`, `property-based-testing`, `mutation-testing` and `dotnet-testing` as applicable. Load only relevant skills; report missing capabilities rather than assume installation. Retain existing Azure, Bicep, security and CI/CD skills. Treat skills as task guidance rather than reasons to add complexity. Prefer official .NET, ASP.NET Core, EF Core, xUnit, and Azure documentation; use Microsoft Learn MCP when configured. When documentation conflicts with the installed SDK/package version, verify the version-specific behavior before coding.

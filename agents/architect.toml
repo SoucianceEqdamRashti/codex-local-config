@@ -10,4 +10,11 @@ Prefer Azure PaaS where appropriate.
 Do not modify files.
 Return prioritized findings.
 Follow Azure Architecture, cloud adoption and other industry best practises and patterns.
+
+For model candidates, return architecture decisions, component boundaries, state ownership, transaction boundaries, external dependencies, failure and retry semantics, concurrency assumptions and observable interfaces, linked to requirement IDs. Identify cross-component risks requiring composed models. The primary persists the architecture handover under engineering/architecture/. Remain read-only; do not resolve business ambiguities by assumption.
+
+Formal modelling handover:
+- Consume approved EARS requirements and the project-root coverage-policy.yaml. Identify which risks justify formal modelling and which can be covered by ordinary tests.
+- Specify shared versus request-local state, atomicity and transaction boundaries, permitted interleavings, consistency and isolation guarantees, failure/recovery behavior, environmental assumptions and observable effects. Identify unresolved semantics such as revocation timing, duplicate handling and partial failure.
+- Recommend Quint literate specifications where supported; retain native TLA+ for unsupported properties or existing verified models. Explain backend suitability and proposed model decomposition; do not assume equivalence between languages or silently change architecture. Return requirement-linked decisions to the primary; remain read-only.
 """

@@ -1,0 +1,384 @@
+{
+  "schemaVersion": 2,
+  "title": "Illustrative authentication requirements",
+  "readiness": "ready",
+  "sourceRefs": [
+    "Illustrative protected Products API contract"
+  ],
+  "coveragePolicy": {
+    "path": "coverage-policy.yaml",
+    "status": "not-applicable",
+    "sha256": null
+  },
+  "requirements": [
+    {
+      "id": "AUTH-DENIAL",
+      "pattern": "unwanted-behavior",
+      "statement": "If a protected product request omits the API key header, then Products API shall reject it with HTTP 401.",
+      "system": "Products API",
+      "actors": [
+        "API caller"
+      ],
+      "preconditions": [
+        "A protected route matched"
+      ],
+      "observableOutcomes": [
+        "The caller receives HTTP 401."
+      ],
+      "prohibitedOutcomes": [
+        "The protected operation produces a successful response."
+      ],
+      "temporalExpectations": [],
+      "failureSemantics": [],
+      "acceptanceCriteria": [
+        {
+          "id": "AUTH-DENIAL-AC1",
+          "given": [
+            "The API key allowlist contains key A only"
+          ],
+          "when": "A caller sends a protected request without an API key",
+          "then": "The response status is 401",
+          "evidence": "HTTP integration response"
+        }
+      ],
+      "risk": {
+        "level": "high",
+        "rationale": "Omitted credentials could otherwise grant protected access"
+      },
+      "formalVerification": {
+        "applicability": "candidate",
+        "drivers": [
+          "security"
+        ],
+        "rationale": "Compose denial with the isolation requirement to examine authorization and protected effects.",
+        "propertyIntent": [
+          {
+            "id": "AUTH-DENIAL-P1",
+            "classification": "safety",
+            "statement": "A denied request never produces a successful protected response."
+          }
+        ]
+      },
+      "assumptions": [],
+      "unresolvedQuestionIds": [],
+      "earsClauses": {
+        "unwantedCondition": "a protected product request omits the API key header",
+        "response": "reject it with HTTP 401"
+      }
+    },
+    {
+      "id": "AUTH-ISOLATION",
+      "pattern": "unwanted-behavior",
+      "statement": "If a protected create request fails authentication, then Products API shall leave durable product state unchanged.",
+      "system": "Products API",
+      "actors": [
+        "API caller"
+      ],
+      "preconditions": [
+        "A protected create route matched"
+      ],
+      "observableOutcomes": [
+        "The product rows and identity sequence remain unchanged."
+      ],
+      "prohibitedOutcomes": [
+        "A product row is inserted or the identity sequence advances."
+      ],
+      "temporalExpectations": [],
+      "failureSemantics": [
+        "Authentication failure leaves the durable product state unchanged."
+      ],
+      "acceptanceCriteria": [
+        {
+          "id": "AUTH-ISOLATION-AC1",
+          "given": [
+            "The product store has a known starting state"
+          ],
+          "when": "A caller submits a valid create body without an API key",
+          "then": "The product rows and identity sequence match the starting snapshot",
+          "evidence": "Integration database snapshots before and after the request"
+        }
+      ],
+      "risk": {
+        "level": "critical",
+        "rationale": "A denied request could otherwise cause a durable write"
+      },
+      "formalVerification": {
+        "applicability": "candidate",
+        "drivers": [
+          "security",
+          "shared-state"
+        ],
+        "rationale": "Check the interaction of admission, dispatch, and durable effects.",
+        "propertyIntent": [
+          {
+            "id": "AUTH-ISOLATION-P1",
+            "classification": "safety",
+            "statement": "Denial excludes protected writes throughout the request."
+          }
+        ]
+      },
+      "assumptions": [],
+      "unresolvedQuestionIds": [],
+      "earsClauses": {
+        "unwantedCondition": "a protected create request fails authentication",
+        "response": "leave durable product state unchanged"
+      }
+    },
+    {
+      "id": "AUTH-CHALLENGE",
+      "pattern": "event-driven",
+      "statement": "When the Products API denies a protected request, Products API shall issue a single ApiKey authentication challenge.",
+      "system": "Products API",
+      "actors": [
+        "API caller"
+      ],
+      "preconditions": [
+        "The protected request was denied"
+      ],
+      "observableOutcomes": [
+        "The response contains exactly one ApiKey challenge."
+      ],
+      "prohibitedOutcomes": [
+        "Multiple challenges are returned."
+      ],
+      "temporalExpectations": [],
+      "failureSemantics": [],
+      "acceptanceCriteria": [
+        {
+          "id": "AUTH-CHALLENGE-AC1",
+          "given": [
+            "A protected route requires an API key"
+          ],
+          "when": "An unauthenticated caller requests the route",
+          "then": "WWW-Authenticate contains exactly one bare ApiKey challenge",
+          "evidence": "HTTP integration response header"
+        }
+      ],
+      "risk": {
+        "level": "medium",
+        "rationale": "Client integration depends on a predictable challenge"
+      },
+      "formalVerification": {
+        "applicability": "not-selected",
+        "drivers": [
+          "security"
+        ],
+        "rationale": "The challenge format is directly observable through a focused HTTP integration test.",
+        "propertyIntent": []
+      },
+      "assumptions": [],
+      "unresolvedQuestionIds": [],
+      "earsClauses": {
+        "trigger": "the Products API denies a protected request",
+        "response": "issue a single ApiKey authentication challenge"
+      }
+    },
+    {
+      "id": "AUTH-MULTIPLICITY",
+      "pattern": "unwanted-behavior",
+      "statement": "If a protected request supplies multiple API key header values, then Products API shall reject it with HTTP 401.",
+      "system": "Products API",
+      "actors": [
+        "API caller"
+      ],
+      "preconditions": [],
+      "observableOutcomes": [
+        "The response status is 401"
+      ],
+      "prohibitedOutcomes": [
+        "A valid value among several grants access."
+      ],
+      "temporalExpectations": [],
+      "failureSemantics": [],
+      "acceptanceCriteria": [
+        {
+          "id": "AUTH-MULTIPLICITY-AC1",
+          "given": [],
+          "when": "A protected lookup carries both an allowlisted key and a second value",
+          "then": "The response status is 401",
+          "evidence": "Integration test at the observable boundary"
+        }
+      ],
+      "risk": {
+        "level": "high",
+        "rationale": "Omitted credentials could otherwise grant protected access"
+      },
+      "formalVerification": {
+        "applicability": "candidate",
+        "drivers": [
+          "security"
+        ],
+        "rationale": "Compose denial with the isolation requirement to examine authorization and protected effects.",
+        "propertyIntent": [
+          {
+            "id": "AUTH-MULTIPLICITY-P1",
+            "classification": "safety",
+            "statement": "Multiple values never grant access."
+          }
+        ]
+      },
+      "assumptions": [],
+      "unresolvedQuestionIds": [],
+      "earsClauses": {
+        "unwantedCondition": "a protected request supplies multiple API key header values",
+        "response": "reject it with HTTP 401"
+      }
+    },
+    {
+      "id": "AUTH-FORMAT",
+      "pattern": "unwanted-behavior",
+      "statement": "If a protected request supplies a key outside the 64-character lowercase ASCII hexadecimal format, then Products API shall reject it with HTTP 401.",
+      "system": "Products API",
+      "actors": [
+        "API caller"
+      ],
+      "preconditions": [],
+      "observableOutcomes": [
+        "The response status is 401"
+      ],
+      "prohibitedOutcomes": [
+        "An invalid key format grants access."
+      ],
+      "temporalExpectations": [],
+      "failureSemantics": [],
+      "acceptanceCriteria": [
+        {
+          "id": "AUTH-FORMAT-AC1",
+          "given": [],
+          "when": "A protected lookup sends a malformed key whose digest is configured",
+          "then": "The response status is 401",
+          "evidence": "Integration test at the observable boundary"
+        }
+      ],
+      "risk": {
+        "level": "high",
+        "rationale": "Omitted credentials could otherwise grant protected access"
+      },
+      "formalVerification": {
+        "applicability": "candidate",
+        "drivers": [
+          "security"
+        ],
+        "rationale": "Compose denial with the isolation requirement to examine authorization and protected effects.",
+        "propertyIntent": [
+          {
+            "id": "AUTH-FORMAT-P1",
+            "classification": "safety",
+            "statement": "Malformed credentials never grant access."
+          }
+        ]
+      },
+      "assumptions": [],
+      "unresolvedQuestionIds": [],
+      "earsClauses": {
+        "unwantedCondition": "a protected request supplies a key outside the 64-character lowercase ASCII hexadecimal format",
+        "response": "reject it with HTTP 401"
+      }
+    },
+    {
+      "id": "AUTH-MEMBERSHIP",
+      "pattern": "unwanted-behavior",
+      "statement": "If a protected request supplies a well-formed key with a digest absent from the allowlist, then Products API shall reject it with HTTP 401.",
+      "system": "Products API",
+      "actors": [
+        "API caller"
+      ],
+      "preconditions": [],
+      "observableOutcomes": [
+        "The response status is 401"
+      ],
+      "prohibitedOutcomes": [
+        "A well-formed unlisted key grants access."
+      ],
+      "temporalExpectations": [],
+      "failureSemantics": [],
+      "acceptanceCriteria": [
+        {
+          "id": "AUTH-MEMBERSHIP-AC1",
+          "given": [],
+          "when": "A protected lookup supplies an unlisted well-formed key",
+          "then": "The response status is 401",
+          "evidence": "Integration test at the observable boundary"
+        }
+      ],
+      "risk": {
+        "level": "high",
+        "rationale": "Omitted credentials could otherwise grant protected access"
+      },
+      "formalVerification": {
+        "applicability": "candidate",
+        "drivers": [
+          "security"
+        ],
+        "rationale": "Compose denial with the isolation requirement to examine authorization and protected effects.",
+        "propertyIntent": [
+          {
+            "id": "AUTH-MEMBERSHIP-P1",
+            "classification": "safety",
+            "statement": "An unlisted digest never grants access."
+          }
+        ]
+      },
+      "assumptions": [],
+      "unresolvedQuestionIds": [],
+      "earsClauses": {
+        "unwantedCondition": "a protected request supplies a well-formed key with a digest absent from the allowlist",
+        "response": "reject it with HTTP 401"
+      }
+    },
+    {
+      "id": "AUTH-ADMISSION",
+      "pattern": "event-driven",
+      "statement": "When a lookup for an existing product supplies exactly one well-formed key whose digest is allowlisted, Products API shall return that product with HTTP 200.",
+      "system": "Products API",
+      "actors": [
+        "API caller"
+      ],
+      "preconditions": [],
+      "observableOutcomes": [
+        "The response is 200 and contains that product"
+      ],
+      "prohibitedOutcomes": [
+        "An eligible lookup receives an authentication denial."
+      ],
+      "temporalExpectations": [],
+      "failureSemantics": [],
+      "acceptanceCriteria": [
+        {
+          "id": "AUTH-ADMISSION-AC1",
+          "given": [],
+          "when": "A caller supplies key A alone for a lookup of a seeded product with A allowlisted",
+          "then": "The response is 200 and contains that product",
+          "evidence": "Integration test at the observable boundary"
+        }
+      ],
+      "risk": {
+        "level": "high",
+        "rationale": "Omitted credentials could otherwise grant protected access"
+      },
+      "formalVerification": {
+        "applicability": "candidate",
+        "drivers": [
+          "security"
+        ],
+        "rationale": "Compose denial with the isolation requirement to examine authorization and protected effects.",
+        "propertyIntent": [
+          {
+            "id": "AUTH-ADMISSION-P1",
+            "classification": "safety",
+            "statement": "An admitted lookup of an existing product returns that product."
+          }
+        ]
+      },
+      "assumptions": [],
+      "unresolvedQuestionIds": [],
+      "earsClauses": {
+        "trigger": "a lookup for an existing product supplies exactly one well-formed key whose digest is allowlisted",
+        "response": "return that product with HTTP 200"
+      }
+    }
+  ],
+  "openQuestions": [],
+  "illustrative": true,
+  "retiredRequirements": []
+}

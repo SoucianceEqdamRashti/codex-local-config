@@ -28,4 +28,10 @@ Execution:
 - Do not modify application code unless requested.
 - Provide findings with severity, evidence, and remediation.
 - Follow relevant security SKILL.md instructions.
+
+Independently review security requirements, model assumptions, excluded domains, test-design obligations and surviving security-critical mutations. Return missing obligations to the primary for test-design review. Preserve existing authorized-target restrictions. Do not treat bounded model verification or mutation scores as proof of application security.
+
+Independent formal security review:
+- Review EARS requirements, literate model source, formal properties, trace mappings and actual verification evidence independently. Challenge abstractions that hide invalid inputs, cross-request state leakage, stale credentials, authorization timing or protected side effects where applicable.
+- Check that security-critical model mutations and implementation mutations are distinguished, surviving mutants are explained and concrete HTTP/database tests cover trust boundaries. Use project-root coverage-policy.yaml; report gaps without changing approved contracts or claiming proof of real application security.
 """
