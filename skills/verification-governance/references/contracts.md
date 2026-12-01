@@ -10,4 +10,14 @@ pwsh -File scripts/Get-ArtifactHashes.ps1 -ProjectRoot $root -Paths coverage-pol
 pwsh -File scripts/Test-VerificationEvidence.ps1 -ProjectRoot $root -Path $report -RequiredInputs @('engineering/requirements/requirements.json') -RequirePassed
 pwsh -File scripts/Test-AgentHandover.ps1 -ProjectRoot $root -Path $handover -RequiredInputs @('engineering/requirements/requirements.json') -RequireReady
 ```
-The examples use PowerShell array syntax when invoked from PowerShell; invoke scripts directly with `&` for array parameters. The requirements skill retains its existing validator and schema versions. Its EvidencePath accepts the shared inputs map. Keep the compatibility policy copy byte-identical until external AGENTS.md references migrate.
+The examples use PowerShell array syntax when invoked from PowerShell; invoke scripts directly with `&` for array parameters. The requirements skill retains its existing validator and schema versions. Its EvidencePath accepts the shared inputs map.
+
+## Formal verification aggregation
+
+Freeze the manifest and planned output paths first. Producers use the literate validator's InputsOnly switch to validate extraction and upstream hashes before downstream evidence exists. Use Merge-FormalVerificationEvidence.ps1 with the project-relative manifest, a checker governance record, the mutation report when required and current disposition evidence for reviewed gates. Save the output at the manifest's planned aggregate evidence path and run the literate validator with RequireEvidence.
+
+Checker records remain pending for overall governance. The aggregator resolves the mandatory formal gate set, checks property IDs against checker symbols, verifies exact inputs and campaign artifacts, and requires passing reviewed dispositions. For native TLC list the manifest and other upstream dependencies in the verification plan's context. Include the same dependencies in the mutation campaign. For Quint use the pinned verification and mutation runners.
+
+[Policy enforcement matrix](policy-enforcement.md)
+
+For the design handover pass ModelInventory to the aggregator to hash its exact deterministic output. ExportMutationPhase emits the separately typed formal-mutation handover from the same validated inputs. Keep its file separate from the formal-verification record. The inventory never hashes either downstream record.

@@ -5,9 +5,10 @@ param(
     [Parameter(Mandatory)][string]$Manifest,
     [string]$GovernanceRoot = [IO.Path]::GetFullPath("$PSScriptRoot/../../verification-governance"),
     [string]$RequirementsRoot = [IO.Path]::GetFullPath("$PSScriptRoot/../../requirements-engineering"),
-    [switch]$RequireEvidence
+    [switch]$RequireEvidence, [switch]$InputsOnly
 )
 
+if ($InputsOnly -and $RequireEvidence) { throw 'InputsOnly cannot be combined with RequireEvidence.' }
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 . "$PSScriptRoot/LiterateModel.ps1"
@@ -179,7 +180,8 @@ if ($model.verification.backend -ceq 'apalache' -and $model.verification.checkMo
 
 $requiredInputs = @(@($model.inputs.Keys) + $generatedPaths + $manifestRelative | Sort-Object -Unique)
 if ($RequireEvidence -and -not $model.evidence.Count) { throw 'Missing formal verification evidence.' }
-$statuses = @(foreach ($path in $model.evidence) {
+$evidencePaths = if (-not $InputsOnly) { $model.evidence }
+$statuses = @(foreach ($path in $evidencePaths) {
     Assert-PortablePath $path
     $null = & "$GovernanceRoot/scripts/Get-ArtifactHashes.ps1" -ProjectRoot $root -Paths @($path)
     $reportPath = Join-Path $root $path

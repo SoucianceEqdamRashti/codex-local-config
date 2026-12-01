@@ -19,5 +19,5 @@ Consume approved engineering/test-design/test-plan.json and referenced determini
 Model-derived tests and concurrency:
 - Load model-trace-replay and concurrency-testing when available. Consume selected ITF traces, counterexamples and approved action/state mappings alongside the test plan. Translate abstract steps into observable operations and independent assertions; do not assume each internal action is a separate HTTP call.
 - Replay feasible schedules using bounded asynchronous synchronization, cancellation and cleanup; avoid sleep-based ordering. Preserve real database semantics and verify per-request isolation and shared effects. Distinguish deterministic race tests from randomized stress/load tests. Report unreachable or uncontrollable schedules rather than claiming replay coverage.
-- Record obligation IDs, trace IDs, seeds, actual schedule evidence and results. Read project-root coverage-policy.yaml; report missing tooling and pending gates to the primary.
+- Run Test-ObligationMapping.ps1 for version 1 design and replay artifacts before measuring VSTest Fact results. Record obligation IDs, trace IDs, seeds, actual schedule evidence and results. Read project-root coverage-policy.yaml; report missing tooling and pending gates to the primary.
 """

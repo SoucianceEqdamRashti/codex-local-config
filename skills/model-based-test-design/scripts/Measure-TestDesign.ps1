@@ -95,9 +95,17 @@ foreach ($m in $p.modelInputs) {
             throw "Missing or inconsistent model target: $($entry.id)"
         }
     }
-    foreach ($evidence in @($m.verification,$m.mutation)) {
-        $result = & "$governance/Test-VerificationEvidence.ps1" -ProjectRoot $ProjectRoot -Path (Resolve-Artifact $ProjectRoot $evidence) -RequiredInputs (@($m.manifest,$p.requirementsPath) + $p.architecturePaths + $m.dependencies)
+    foreach ($phase in @('formal-verification','formal-mutation')) {
+        $evidence = if ($phase -ceq 'formal-verification') { $m.verification } else { $m.mutation }
+        $evidencePath = Resolve-Artifact $ProjectRoot $evidence
+        $phaseRecord = Read-Record $evidencePath 'verification-evidence.schema.json'
+        if ($phaseRecord.phase -cne $phase) { throw "Wrong model evidence phase for $evidence (expected $phase)" }
+        $result = & "$governance/Test-VerificationEvidence.ps1" -ProjectRoot $ProjectRoot -Path $evidencePath -RequiredInputs (@($m.manifest,$p.requirementsPath) + $p.architecturePaths + $m.dependencies)
         if ($result.Status -cne 'passed') { $modelLimits.Add("Model evidence is $($result.Status): $evidence") }
+        elseif (-not $p.illustrative -and $phase -ceq 'formal-verification' -and
+            -not @($phaseRecord.gates | Where-Object { $_.id -ceq 'aggregate-formal-verification' -and $_.status -ceq 'passed' }).Count) {
+            throw "Model handover requires aggregate formal verification evidence: $evidence"
+        }
     }
 }
 if (-not $p.illustrative -and @($document.requirements | Where-Object { $_.formalVerification.applicability -ceq 'candidate' }).Count -and -not $p.modelInputs.Count) {

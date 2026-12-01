@@ -18,7 +18,39 @@ foreach ($name in 'Auth','Updates','Outbox','Delivery') {
     foreach ($mutation in $report.mutations | Where-Object status -eq detected) {
         if (-not (Test-Path -LiteralPath "$root/$($mutation.counterexample)")) { throw 'Missing counterexample' }
     }
-    if ($name -eq 'Outbox' -and 'liveness' -notin $report.mutations.violation) { throw 'Missing temporal violation' }
+    if ($name -eq 'Outbox') {
+        $temporal = @($report.mutations | Where-Object violation -CEQ 'liveness')
+        if ($temporal.Count -ne 1) { throw 'Missing temporal violation' }
+        $counterexample = $temporal[0]
+        $source = (Split-Path -Parent $counterexample.resultPath).Replace('\','/') + '/model/Outbox.tla'
+        $trace = $counterexample.counterexample
+        $bundle = @{
+            schemaVersion=1; illustrative=$false; traceId='TRACE-OUTBOX-LASSO'; format='tlc-text'
+            origin='mutation'; toolVersion='Pinned TLC fixture jar'; command='TLC mutation campaign'
+            seed=$null; modelSource=$source; modelRevision=$counterexample.mutantHash; tracePath=$trace
+            inputs=@{}; requirements=$counterexample.obligation.requirementIds; properties=$counterexample.obligation.propertyIds
+            actionSequence=@('Commit')
+            actionMappings=@(@{schemaVersion=1;action='Commit';classification='internal';channel='none';operation='Commit order';reason='Formal fixture action'})
+            stateMappings=@(foreach ($variable in 'row','stored','sent') {
+                @{schemaVersion=1;variable=$variable;classification='abstract';channel='none';observation='Formal fixture variable';reason='Requires implementation mapping'}
+            })
+            obligation=@{
+                schemaVersion=1;id='TEST-OUTBOX-LASSO';traceId='TRACE-OUTBOX-LASSO'
+                requirements=$counterexample.obligation.requirementIds;properties=$counterexample.obligation.propertyIds
+                risk='high';rationale='Derive a recovery obligation from the infinite pending state.'
+                arrange=@('Arrange a pending outbox row.');schedule=@();assertions=@();cleanup='Dispose fixture.'
+                disposition='alternative';limitations=@('Use a bounded failure and recovery schedule to exercise the lasso.')
+            }
+        }
+        foreach ($path in @('coverage-policy.yaml',$source,$trace)) {
+            $bundle.inputs[$path] = (Get-FileHash -LiteralPath "$root/$path").Hash.ToLowerInvariant()
+        }
+        $bundle | ConvertTo-Json -Depth 20 | Set-Content "$root/outbox-replay.json"
+        $replay = & "$PSScriptRoot/../../model-trace-replay/scripts/Test-Replay.ps1" -ProjectRoot $root -Bundle "$root/outbox-replay.json" -Normalize
+        if ($replay.loopTo -ne 1 -or $replay.states[-1].sent -ne $false -or $replay.states[-1].row -ne $true) {
+            throw 'Unexpected normalization of actual outbox lasso.'
+        }
+    }
     if (-not (Test-Json -Json (Get-Content -Raw "$root/mutation/$name/mutation-report.json") -SchemaFile "$PSScriptRoot/../schemas/mutation-report.schema.json")) {
         throw "Invalid mutation report for $name"
     }

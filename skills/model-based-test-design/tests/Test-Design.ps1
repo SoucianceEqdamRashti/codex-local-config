@@ -21,6 +21,30 @@ try {
     $json = ConvertTo-Json -InputObject $report -Depth 100
     if (-not (Test-Json -Json $json -SchemaFile "$PSScriptRoot/../schemas/coverage-report.schema.json")) { throw 'Invalid report schema' }
     if ($ReportPath) { $json | Set-Content -LiteralPath $ReportPath }
+    $invariantIds = @($plan.targets | Where-Object kind -CEQ 'invariant' | ForEach-Object id)
+    $mapping = @{
+        schemaVersion=1; fixture=$true
+        obligations=@(foreach ($item in $plan.obligations) {
+            if ($item.kind -ceq 'mutation-obligation') { continue }
+            @{
+                id=$item.record.id; requirementIds=$item.record.requirements
+                invariantIds=@($item.record.targets | Where-Object { $_ -cin $invariantIds })
+                className='AuthenticationFixture'; method=$item.record.id.Replace('-','_')
+            }
+        })
+    }
+    $mappingPath = "$root/mapping.json"
+    $mapping | ConvertTo-Json -Depth 50 | Set-Content -LiteralPath $mappingPath
+    $adapter = "$skills/dotnet-test/skills/code-testing/scripts/Test-ObligationMapping.ps1"
+    $mapped = & $adapter -ProjectRoot $root -Plan 'plan.json' -Mapping 'mapping.json'
+    if ($mapped.RequiredIds.Count -ne $mapping.obligations.Count) { throw 'Executable inventory did not preserve the design denominator.' }
+    $mapping.obligations = @($mapping.obligations | Select-Object -Skip 1)
+    $mapping | ConvertTo-Json -Depth 50 | Set-Content -LiteralPath $mappingPath
+    try {
+        $null = & $adapter -ProjectRoot $root -Plan 'plan.json' -Mapping 'mapping.json'
+        throw 'Accepted an incomplete executable mapping'
+    } catch { if ($_ -notlike '*Missing executable obligations*') { throw } }
+
     $suggestions = & $measure -ProjectRoot $root -Plan $planPath -SuggestRows
     if ($suggestions.credentials.Count -ne 0) { throw 'Expected no suggestions for complete coverage' }
     $original = Get-Content $planPath -Raw
@@ -68,9 +92,15 @@ try {
     if ($report.status -cne 'pending' -or @($report.limitations | Where-Object { $_ -like 'Model evidence is pending:*' }).Count -ne 2) {
         throw 'Expected pending formal evidence'
     }
+    $plan.modelInputs[0].mutation = 'verification.json'
+    Save-Plan
+    try {
+        $null = & $measure -ProjectRoot $root -Plan $planPath
+        throw 'Accepted verification evidence as mutation evidence'
+    } catch { if ($_ -notlike '*Wrong model evidence phase*') { throw } }
     'Test design regressions passed'
 } finally {
-    foreach ($name in 'plan.json','requirements.json','coverage-policy.yaml','architecture.md','inventory.json','verification.json','mutation.json') {
+    foreach ($name in 'plan.json','requirements.json','coverage-policy.yaml','architecture.md','inventory.json','verification.json','mutation.json','mapping.json') {
         Remove-Item -LiteralPath "$root/$name" -ErrorAction SilentlyContinue
     }
     Remove-Item -LiteralPath $root

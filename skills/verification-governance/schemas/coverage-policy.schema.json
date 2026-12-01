@@ -1,0 +1,821 @@
+{
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 2
+    },
+    "approval": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "approved",
+            "pending",
+            "unapproved"
+          ]
+        },
+        "approvedBy": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status",
+        "approvedBy"
+      ],
+      "additionalProperties": false
+    },
+    "defaultRiskProfile": {
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ]
+    },
+    "riskProfiles": {
+      "type": "object",
+      "properties": {
+        "low": {
+          "type": "object",
+          "properties": {
+            "combinatorialStrength": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "propertyBasedIterations": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "mutationScore": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "combinatorialStrength",
+            "propertyBasedIterations",
+            "mutationScore"
+          ],
+          "additionalProperties": false
+        },
+        "medium": {
+          "type": "object",
+          "properties": {
+            "combinatorialStrength": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "propertyBasedIterations": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "mutationScore": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "combinatorialStrength",
+            "propertyBasedIterations",
+            "mutationScore"
+          ],
+          "additionalProperties": false
+        },
+        "high": {
+          "type": "object",
+          "properties": {
+            "combinatorialStrength": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "propertyBasedIterations": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "mutationScore": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "combinatorialStrength",
+            "propertyBasedIterations",
+            "mutationScore"
+          ],
+          "additionalProperties": false
+        },
+        "critical": {
+          "type": "object",
+          "properties": {
+            "combinatorialStrength": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "propertyBasedIterations": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "mutationScore": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "combinatorialStrength",
+            "propertyBasedIterations",
+            "mutationScore"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ],
+      "additionalProperties": false
+    },
+    "requirementsQuality": {
+      "type": "object",
+      "properties": {
+        "preferredNotation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requireStableIds": {
+          "type": "boolean"
+        },
+        "requireObservableResponses": {
+          "type": "boolean"
+        },
+        "requireStructuredEarsClauses": {
+          "type": "boolean"
+        },
+        "requireRiskClassification": {
+          "type": "boolean"
+        },
+        "requireAcceptanceCriteria": {
+          "type": "boolean"
+        },
+        "requireResolvedCriticalAmbiguities": {
+          "type": "boolean"
+        },
+        "requireSchemaValidation": {
+          "type": "boolean"
+        },
+        "requireSemanticValidation": {
+          "type": "boolean"
+        },
+        "requireUniqueIdentifiers": {
+          "type": "boolean"
+        },
+        "requireValidCrossReferences": {
+          "type": "boolean"
+        },
+        "requireFormalVerificationApplicabilityAssessment": {
+          "type": "boolean"
+        },
+        "requirePropertyIntentForModelCandidates": {
+          "type": "boolean"
+        },
+        "requireRequirementsChangeTracking": {
+          "type": "boolean"
+        },
+        "requireDownstreamImpactAssessment": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "preferredNotation",
+        "requireStableIds",
+        "requireObservableResponses",
+        "requireStructuredEarsClauses",
+        "requireRiskClassification",
+        "requireAcceptanceCriteria",
+        "requireResolvedCriticalAmbiguities",
+        "requireSchemaValidation",
+        "requireSemanticValidation",
+        "requireUniqueIdentifiers",
+        "requireValidCrossReferences",
+        "requireFormalVerificationApplicabilityAssessment",
+        "requirePropertyIntentForModelCandidates",
+        "requireRequirementsChangeTracking",
+        "requireDownstreamImpactAssessment"
+      ],
+      "additionalProperties": false
+    },
+    "formalModeling": {
+      "type": "object",
+      "properties": {
+        "preferredLanguage": {
+          "enum": [
+            "quint",
+            "tla"
+          ]
+        },
+        "supportedLanguages": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "quint",
+              "tla"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "allowNativeTla": {
+          "type": "boolean"
+        },
+        "requireLiterateSpecification": {
+          "type": "boolean"
+        },
+        "requireRequirementTraceability": {
+          "type": "boolean"
+        },
+        "requireDocumentedStateOwnership": {
+          "type": "boolean"
+        },
+        "requireDocumentedAtomicity": {
+          "type": "boolean"
+        },
+        "requireDocumentedBounds": {
+          "type": "boolean"
+        },
+        "requireDocumentedAssumptions": {
+          "type": "boolean"
+        },
+        "requireDocumentedAbstractions": {
+          "type": "boolean"
+        },
+        "requireDocumentedFailureSemantics": {
+          "type": "boolean"
+        },
+        "requireIndependentProperties": {
+          "type": "boolean"
+        },
+        "requireDeterministicExtraction": {
+          "type": "boolean"
+        },
+        "requireModelManifest": {
+          "type": "boolean"
+        },
+        "requireGeneratedArtifactConsistency": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "preferredLanguage",
+        "supportedLanguages",
+        "allowNativeTla",
+        "requireLiterateSpecification",
+        "requireRequirementTraceability",
+        "requireDocumentedStateOwnership",
+        "requireDocumentedAtomicity",
+        "requireDocumentedBounds",
+        "requireDocumentedAssumptions",
+        "requireDocumentedAbstractions",
+        "requireDocumentedFailureSemantics",
+        "requireIndependentProperties",
+        "requireDeterministicExtraction",
+        "requireModelManifest",
+        "requireGeneratedArtifactConsistency"
+      ],
+      "additionalProperties": false
+    },
+    "formalVerification": {
+      "type": "object",
+      "properties": {
+        "applicability": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requireModelScopeAndBounds": {
+          "type": "boolean"
+        },
+        "requireIndependentInvariants": {
+          "type": "boolean"
+        },
+        "requireDocumentedFairness": {
+          "type": "boolean"
+        },
+        "requireDocumentedVerificationBackend": {
+          "type": "boolean"
+        },
+        "requireModelTypeCheckingWhenSupported": {
+          "type": "boolean"
+        },
+        "requireModelChecking": {
+          "type": "boolean"
+        },
+        "allowSimulationAsSubstituteForModelChecking": {
+          "type": "boolean"
+        },
+        "allApplicableInvariantsMustPass": {
+          "type": "boolean"
+        },
+        "allApplicableTemporalPropertiesMustPass": {
+          "type": "boolean"
+        },
+        "requireDeadlockAssessment": {
+          "type": "boolean"
+        },
+        "requireCriticalModelMutationsDetected": {
+          "type": "boolean"
+        },
+        "requireModelMutationBaselineIsolation": {
+          "type": "boolean"
+        },
+        "requireSurvivingModelMutationClassification": {
+          "type": "boolean"
+        },
+        "requireCounterexampleDisposition": {
+          "type": "boolean"
+        },
+        "requireDocumentedVerificationLimitations": {
+          "type": "boolean"
+        },
+        "requireReproducibleVerificationCommands": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "applicability",
+        "requireModelScopeAndBounds",
+        "requireIndependentInvariants",
+        "requireDocumentedFairness",
+        "requireDocumentedVerificationBackend",
+        "requireModelTypeCheckingWhenSupported",
+        "requireModelChecking",
+        "allowSimulationAsSubstituteForModelChecking",
+        "allApplicableInvariantsMustPass",
+        "allApplicableTemporalPropertiesMustPass",
+        "requireDeadlockAssessment",
+        "requireCriticalModelMutationsDetected",
+        "requireModelMutationBaselineIsolation",
+        "requireSurvivingModelMutationClassification",
+        "requireCounterexampleDisposition",
+        "requireDocumentedVerificationLimitations",
+        "requireReproducibleVerificationCommands"
+      ],
+      "additionalProperties": false
+    },
+    "testDesign": {
+      "type": "object",
+      "properties": {
+        "requirementsCoverage": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "invariantObligationCoverage": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "feasibleCombinatorialCoverage": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "identifiedBoundaryCoverage": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "requiredTransitionCoverage": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "requireIndependentExpectedOutcomes": {
+          "type": "boolean"
+        },
+        "includeApplicableCounterexamples": {
+          "type": "boolean"
+        },
+        "coverUnmodelledRequirements": {
+          "type": "boolean"
+        },
+        "preferExhaustiveWhenPractical": {
+          "type": "boolean"
+        },
+        "requireFeasibilityConstraints": {
+          "type": "boolean"
+        },
+        "requireDocumentedExclusions": {
+          "type": "boolean"
+        },
+        "requireTestSelectionRationale": {
+          "type": "boolean"
+        },
+        "requireRiskBasedTestSelection": {
+          "type": "boolean"
+        },
+        "requireRequirementTraceability": {
+          "type": "boolean"
+        },
+        "requirePropertyGeneratorDefinitions": {
+          "type": "boolean"
+        },
+        "requireMutationTestingObligations": {
+          "type": "boolean"
+        },
+        "requireDeterministicCoverageMeasurement": {
+          "type": "boolean"
+        },
+        "allowArbitraryTestCountTargets": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "requirementsCoverage",
+        "invariantObligationCoverage",
+        "feasibleCombinatorialCoverage",
+        "identifiedBoundaryCoverage",
+        "requiredTransitionCoverage",
+        "requireIndependentExpectedOutcomes",
+        "includeApplicableCounterexamples",
+        "coverUnmodelledRequirements",
+        "preferExhaustiveWhenPractical",
+        "requireFeasibilityConstraints",
+        "requireDocumentedExclusions",
+        "requireTestSelectionRationale",
+        "requireRiskBasedTestSelection",
+        "requireRequirementTraceability",
+        "requirePropertyGeneratorDefinitions",
+        "requireMutationTestingObligations",
+        "requireDeterministicCoverageMeasurement",
+        "allowArbitraryTestCountTargets"
+      ],
+      "additionalProperties": false
+    },
+    "modelBasedTesting": {
+      "type": "object",
+      "properties": {
+        "applicability": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requireTraceability": {
+          "type": "boolean"
+        },
+        "requireDocumentedActionMappings": {
+          "type": "boolean"
+        },
+        "requireDocumentedStateMappings": {
+          "type": "boolean"
+        },
+        "requireReproducibleTraces": {
+          "type": "boolean"
+        },
+        "requireIndependentAssertions": {
+          "type": "boolean"
+        },
+        "requireApplicableCounterexampleReplay": {
+          "type": "boolean"
+        },
+        "requireTraceReplayFeasibilityAssessment": {
+          "type": "boolean"
+        },
+        "requireDocumentedUnmappedActions": {
+          "type": "boolean"
+        },
+        "requireDocumentedUnobservableState": {
+          "type": "boolean"
+        },
+        "requireTraceSourceRevision": {
+          "type": "boolean"
+        },
+        "preferPortableTraceFormats": {
+          "type": "boolean"
+        },
+        "allowUnverifiedTraceReplayClaims": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "applicability",
+        "requireTraceability",
+        "requireDocumentedActionMappings",
+        "requireDocumentedStateMappings",
+        "requireReproducibleTraces",
+        "requireIndependentAssertions",
+        "requireApplicableCounterexampleReplay",
+        "requireTraceReplayFeasibilityAssessment",
+        "requireDocumentedUnmappedActions",
+        "requireDocumentedUnobservableState",
+        "requireTraceSourceRevision",
+        "preferPortableTraceFormats",
+        "allowUnverifiedTraceReplayClaims"
+      ],
+      "additionalProperties": false
+    },
+    "concurrencyTesting": {
+      "type": "object",
+      "properties": {
+        "applicability": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requireSharedStateAnalysis": {
+          "type": "boolean"
+        },
+        "requireAtomicityAssessment": {
+          "type": "boolean"
+        },
+        "requireCriticalRaceCoverage": {
+          "type": "boolean"
+        },
+        "requireRelevantInterleavingCoverage": {
+          "type": "boolean"
+        },
+        "requireDeterministicRegressionSchedules": {
+          "type": "boolean"
+        },
+        "preferDeterministicScheduling": {
+          "type": "boolean"
+        },
+        "requireReproducibleRandomizedSchedules": {
+          "type": "boolean"
+        },
+        "allowTimingOnlySynchronization": {
+          "type": "boolean"
+        },
+        "requireConcurrencyFailureEvidence": {
+          "type": "boolean"
+        },
+        "requireProtectedSideEffectAssertions": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "applicability",
+        "requireSharedStateAnalysis",
+        "requireAtomicityAssessment",
+        "requireCriticalRaceCoverage",
+        "requireRelevantInterleavingCoverage",
+        "requireDeterministicRegressionSchedules",
+        "preferDeterministicScheduling",
+        "requireReproducibleRandomizedSchedules",
+        "allowTimingOnlySynchronization",
+        "requireConcurrencyFailureEvidence",
+        "requireProtectedSideEffectAssertions"
+      ],
+      "additionalProperties": false
+    },
+    "implementationVerification": {
+      "type": "object",
+      "properties": {
+        "allRequiredTestsMustPass": {
+          "type": "boolean"
+        },
+        "executedObligationCoverage": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "requireTddEvidenceWhenApplicable": {
+          "type": "boolean"
+        },
+        "requireReproduciblePropertySeeds": {
+          "type": "boolean"
+        },
+        "requireShrinkingWhenSupported": {
+          "type": "boolean"
+        },
+        "requirePropertyIterationEvidence": {
+          "type": "boolean"
+        },
+        "requireExecutableTestTraceability": {
+          "type": "boolean"
+        },
+        "requireApplicableModelTraceReplay": {
+          "type": "boolean"
+        },
+        "criticalMutationsMustBeDetected": {
+          "type": "boolean"
+        },
+        "requireMutationExclusionJustification": {
+          "type": "boolean"
+        },
+        "requireSurvivingMutationClassification": {
+          "type": "boolean"
+        },
+        "requireProductionDatabaseEngineForIntegration": {
+          "type": "boolean"
+        },
+        "requireIndependentSecurityReviewForCriticalChanges": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "allRequiredTestsMustPass",
+        "executedObligationCoverage",
+        "requireTddEvidenceWhenApplicable",
+        "requireReproduciblePropertySeeds",
+        "requireShrinkingWhenSupported",
+        "requirePropertyIterationEvidence",
+        "requireExecutableTestTraceability",
+        "requireApplicableModelTraceReplay",
+        "criticalMutationsMustBeDetected",
+        "requireMutationExclusionJustification",
+        "requireSurvivingMutationClassification",
+        "requireProductionDatabaseEngineForIntegration",
+        "requireIndependentSecurityReviewForCriticalChanges"
+      ],
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "requireSchemaValidation": {
+          "type": "boolean"
+        },
+        "requireArtifactRevision": {
+          "type": "boolean"
+        },
+        "requireProducerIdentification": {
+          "type": "boolean"
+        },
+        "requireInputArtifactHashes": {
+          "type": "boolean"
+        },
+        "requireCoveragePolicyHash": {
+          "type": "boolean"
+        },
+        "requireToolVersions": {
+          "type": "boolean"
+        },
+        "requireExecutionCommands": {
+          "type": "boolean"
+        },
+        "requireExecutionResults": {
+          "type": "boolean"
+        },
+        "requireExecutionEvidence": {
+          "type": "boolean"
+        },
+        "requireMandatoryInputDependencies": {
+          "type": "boolean"
+        },
+        "requireDocumentedAssumptions": {
+          "type": "boolean"
+        },
+        "requireDocumentedLimitations": {
+          "type": "boolean"
+        },
+        "requireDocumentedExclusions": {
+          "type": "boolean"
+        },
+        "rejectStaleEvidence": {
+          "type": "boolean"
+        },
+        "rejectUnresolvedInputReferences": {
+          "type": "boolean"
+        },
+        "rejectMissingMandatoryDependencies": {
+          "type": "boolean"
+        },
+        "allowUnexecutedVerificationClaims": {
+          "type": "boolean"
+        },
+        "hashAlgorithm": {
+          "const": "SHA-256"
+        },
+        "pathFormat": {
+          "const": "project-relative"
+        }
+      },
+      "required": [
+        "requireSchemaValidation",
+        "requireArtifactRevision",
+        "requireProducerIdentification",
+        "requireInputArtifactHashes",
+        "requireCoveragePolicyHash",
+        "requireToolVersions",
+        "requireExecutionCommands",
+        "requireExecutionResults",
+        "requireExecutionEvidence",
+        "requireMandatoryInputDependencies",
+        "requireDocumentedAssumptions",
+        "requireDocumentedLimitations",
+        "requireDocumentedExclusions",
+        "rejectStaleEvidence",
+        "rejectUnresolvedInputReferences",
+        "rejectMissingMandatoryDependencies",
+        "allowUnexecutedVerificationClaims",
+        "hashAlgorithm",
+        "pathFormat"
+      ],
+      "additionalProperties": false
+    },
+    "execution": {
+      "type": "object",
+      "properties": {
+        "maxImprovementIterations": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "allowSilentThresholdReduction": {
+          "type": "boolean"
+        },
+        "allowSilentObligationExclusion": {
+          "type": "boolean"
+        },
+        "allowSilentRequirementWeakening": {
+          "type": "boolean"
+        },
+        "allowSilentInvariantWeakening": {
+          "type": "boolean"
+        },
+        "allowSilentAssertionWeakening": {
+          "type": "boolean"
+        },
+        "missingToolStatus": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unexecutedGateStatus": {
+          "type": "string",
+          "minLength": 1
+        },
+        "staleEvidenceStatus": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unapprovedPolicyStatus": {
+          "type": "string",
+          "minLength": 1
+        },
+        "exhaustedBudgetStatus": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requireEvidence": {
+          "type": "boolean"
+        },
+        "requireInputArtifactHashes": {
+          "type": "boolean"
+        },
+        "requireToolVersions": {
+          "type": "boolean"
+        },
+        "requireValidatedHandovers": {
+          "type": "boolean"
+        },
+        "requireApprovedPolicyForGateCompliance": {
+          "type": "boolean"
+        },
+        "reportUnmetCriteria": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "maxImprovementIterations",
+        "allowSilentThresholdReduction",
+        "allowSilentObligationExclusion",
+        "allowSilentRequirementWeakening",
+        "allowSilentInvariantWeakening",
+        "allowSilentAssertionWeakening",
+        "missingToolStatus",
+        "unexecutedGateStatus",
+        "staleEvidenceStatus",
+        "unapprovedPolicyStatus",
+        "exhaustedBudgetStatus",
+        "requireEvidence",
+        "requireInputArtifactHashes",
+        "requireToolVersions",
+        "requireValidatedHandovers",
+        "requireApprovedPolicyForGateCompliance",
+        "reportUnmetCriteria"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "version",
+    "approval",
+    "defaultRiskProfile",
+    "riskProfiles",
+    "requirementsQuality",
+    "formalModeling",
+    "formalVerification",
+    "testDesign",
+    "modelBasedTesting",
+    "concurrencyTesting",
+    "implementationVerification",
+    "evidence",
+    "execution"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

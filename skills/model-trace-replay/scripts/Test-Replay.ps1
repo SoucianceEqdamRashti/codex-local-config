@@ -8,37 +8,44 @@ $required = @($b.modelSource, $b.tracePath)
 if (-not $b.illustrative) { $required += 'coverage-policy.yaml'; $null = Read-Policy $ProjectRoot }
 if ($b.illustrative -ne ($b.origin -ceq 'fixture')) { throw 'Fixture provenance mismatch' }
 Assert-Hashes $b.inputs $ProjectRoot $required
-$trace = Get-Content -LiteralPath (Resolve-Artifact $ProjectRoot $b.tracePath) -Raw | ConvertFrom-Json -AsHashtable
+$traceFile = Resolve-Artifact $ProjectRoot $b.tracePath
 $loop = $null
-if ($b.format -ceq 'quint-itf') {
-    if ($trace['states'] -isnot [array] -or $trace['vars'] -isnot [array]) { throw 'Unsupported ITF structure' }
-    $states = @($trace.states | ForEach-Object {
-        if ($_ -isnot [Collections.IDictionary]) { throw 'Invalid ITF state' }
-        $state = [System.Management.Automation.OrderedHashtable]::new()
-        foreach ($key in $_.Keys) { if ($key -cne '#meta') { $state[$key] = $_[$key] } }
-        $state
-    })
-    $loop = $trace['loop']
+if ($b.format -ceq 'tlc-text') {
+    $counterexample = & "$PSScriptRoot/Read-TlcTextTrace.ps1" -Path $traceFile
+    $states = $counterexample.States
+    $loop = $counterexample.LoopTo
 } else {
-    $cex = $trace['counterexample']
-    if ($cex -isnot [Collections.IDictionary] -or $cex['state'] -isnot [array] -or $cex['action'] -isnot [array]) {
-        throw 'Unsupported TLC JSON export'
-    }
-    $states = @(for ($i=0; $i -lt $cex.state.Count; $i++) {
-        $entry = $cex.state[$i]
-        if ($entry -isnot [array] -or $entry.Count -ne 2 -or $entry[0] -ne ($i+1) -or $entry[1] -isnot [Collections.IDictionary]) {
-            throw 'Invalid numbered TLC state'
+    $trace = Get-Content -LiteralPath $traceFile -Raw | ConvertFrom-Json -AsHashtable
+    if ($b.format -ceq 'quint-itf') {
+        if ($trace['states'] -isnot [array] -or $trace['vars'] -isnot [array]) { throw 'Unsupported ITF structure' }
+        $states = @($trace.states | ForEach-Object {
+            if ($_ -isnot [Collections.IDictionary]) { throw 'Invalid ITF state' }
+            $state = [System.Management.Automation.OrderedHashtable]::new()
+            foreach ($key in $_.Keys) { if ($key -cne '#meta') { $state[$key] = $_[$key] } }
+            $state
+        })
+        $loop = $trace['loop']
+    } else {
+        $cex = $trace['counterexample']
+        if ($cex -isnot [Collections.IDictionary] -or $cex['state'] -isnot [array] -or $cex['action'] -isnot [array]) {
+            throw 'Unsupported TLC JSON export'
         }
-        $entry[1]
-    })
-    foreach ($edge in $cex.action) {
-        if ($edge -isnot [array] -or $edge.Count -ne 3 -or $edge[0] -isnot [array] -or $edge[2] -isnot [array]) { throw 'Invalid TLC edge' }
-        $from = $edge[0][0]
-        $to = $edge[2][0]
-        if ($from -lt 1 -or $from -gt $states.Count -or $to -lt 1 -or $to -gt $states.Count) { throw 'TLC edge outside trace' }
-        if ($to -le $from) {
-            if ($null -ne $loop -or $from -ne $states.Count) { throw 'Ambiguous TLC loop' }
-            $loop = $to - 1
+        $states = @(for ($i=0; $i -lt $cex.state.Count; $i++) {
+            $entry = $cex.state[$i]
+            if ($entry -isnot [array] -or $entry.Count -ne 2 -or $entry[0] -ne ($i+1) -or $entry[1] -isnot [Collections.IDictionary]) {
+                throw 'Invalid numbered TLC state'
+            }
+            $entry[1]
+        })
+        foreach ($edge in $cex.action) {
+            if ($edge -isnot [array] -or $edge.Count -ne 3 -or $edge[0] -isnot [array] -or $edge[2] -isnot [array]) { throw 'Invalid TLC edge' }
+            $from = $edge[0][0]
+            $to = $edge[2][0]
+            if ($from -lt 1 -or $from -gt $states.Count -or $to -lt 1 -or $to -gt $states.Count) { throw 'TLC edge outside trace' }
+            if ($to -le $from) {
+                if ($null -ne $loop -or $from -ne $states.Count) { throw 'Ambiguous TLC loop' }
+                $loop = $to - 1
+            }
         }
     }
 }

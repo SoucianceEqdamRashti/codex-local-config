@@ -15,7 +15,7 @@
     "format": {
       "enum": [
         "quint-itf",
-        "tlc-json"
+        "tlc-json", "tlc-text"
       ]
     },
     "origin": {

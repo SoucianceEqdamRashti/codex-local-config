@@ -18,5 +18,17 @@ try {
  Add-Content "$root/coverage-policy.yaml" '# changed'
  Reject { & "$s/Test-VerificationEvidence.ps1" -ProjectRoot $root -Path $path }
  Reject { & "$s/Get-ArtifactHashes.ps1" -ProjectRoot $root -Paths '../outside' }
- 'Governance smoke tests passed'
+ function Get-PolicyFields($Map, [string]$Prefix) {
+    foreach ($key in $Map.Keys) {
+        $path = if ($Prefix) { "$Prefix.$key" } else { $key }
+        if ($Map[$key] -is [Collections.IDictionary]) { Get-PolicyFields $Map[$key] $path }
+        else { $path }
+    }
+}
+$policy = ConvertFrom-Yaml -Yaml (Get-Content -LiteralPath "$PSScriptRoot/../templates/coverage-policy.yaml" -Raw) -Ordered
+$expected = @(Get-PolicyFields $policy '')
+$matrix = Get-Content -LiteralPath "$PSScriptRoot/../references/policy-enforcement.md" -Raw
+$documented = @([regex]::Matches($matrix, '(?m)^\| `([a-zA-Z0-9.]+)` \|') | ForEach-Object { $_.Groups[1].Value })
+if (Compare-Object $expected $documented -CaseSensitive) { throw 'Policy enforcement matrix differs from the canonical template.' }
+"Governance smoke tests passed. Documented policy fields: $($documented.Count)."
 } finally { Remove-Item -LiteralPath $root -Recurse -Force }

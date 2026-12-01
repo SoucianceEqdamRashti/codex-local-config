@@ -15,7 +15,7 @@ Use a project-relative review evidence file for an equivalent mutation or exclus
 
 ## Quint and literate source
 
-Use [quint-modeling](../quint-modeling/SKILL.md) and [quint-lang](../quint-lang/SKILL.md) for source and backend decisions. Copy the authoritative literate source and its imports, apply each reviewed edit to that copy and re-extract deterministically. Record original, mutated and generated hashes and compare the unchanged check configuration. Run the same pinned Quint typecheck and verification backend as the baseline with matching flags, temporal formulas and bounds. Preserve the actual structured result and raw traces, then apply the same classification and review rules. This is a documented workflow. The native script does not invoke Quint or edit generated artifacts.
+Run [Invoke-QuintMutation.ps1](scripts/Invoke-QuintMutation.ps1) with a project root, mutation plan, fresh output, Node executable and Quint CLI entrypoint. In the existing plan schema, verificationPlan points to the literate manifest for this runner. Use manifest action and property IDs and approved property-intent IDs. Each edit matches one literal in an isolated copy of the authoritative Markdown. Re-extraction must preserve the output inventory and change generated source. The pinned TLC wrapper runs each property separately and preserves raw counterexamples in logs. The shared mutation report records actual attribution and separates campaign status from project compliance.
 
 ## Evidence and gate ownership
 

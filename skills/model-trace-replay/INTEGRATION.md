@@ -10,3 +10,5 @@ Fixtures in [examples](examples/) cover rejection and authorized admission, stal
 & ./scripts/Test-Replay.ps1 -ProjectRoot ./examples -Bundle ./examples/authentication.json
 $states = & ./scripts/Test-Replay.ps1 -ProjectRoot ./examples -Bundle ./examples/optimistic-concurrency.json -Normalize
 ```
+
+The tlc-text bundle format consumes preserved native TLC or Quint TLC counterexample logs directly. Read-TlcTextTrace.ps1 extracts ordered states, prints formal action symbols for mapping and preserves supported loop markers. Composite values on one line retain their TLA+ representation. Multiline or ambiguous traces require a supported portable export. The bundle still needs reviewed application action, observation and assertion mappings.

@@ -88,7 +88,7 @@ try {
     }
     if (-not $deadlockEnabled) { $result.deadlock = 'review-required' }
 
-    $javaPath = (Get-Command $Java -CommandType Application -ErrorAction Stop).Source
+    $javaPath = (Get-Command $Java -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
     $jarCopy = Join-Path $work 'tla2tools.jar'
     Copy-Item -LiteralPath $Jar -Destination $jarCopy
     $actualPin = Get-Hash $ProjectRoot "$Output/tla2tools.jar"
@@ -157,6 +157,14 @@ $gateStatus = switch ($result.outcome) {
     default { 'blocked' }
 }
 $gates.Add(@{ id = 'native-tlc'; status = $gateStatus; reason = $result.outcome })
+if ($result.outcome -ceq 'passed') {
+    $gates.Add(@{ id = 'typecheck'; status = 'passed'; reason = 'SANY parsed and semantically analyzed the staged module. Native TLA+ has no static type checker.' })
+    $gates.Add(@{ id = 'model-check'; status = 'passed'; reason = 'TLC completed the finite exploration with an empty state queue.' })
+    foreach ($property in $result.properties) {
+        $gates.Add(@{ id = "$($property.kind)-$($property.id)"; status = 'passed'; reason = "TLC checked $($property.operator)." })
+    }
+}
+$gates.Add(@{ id = 'deadlock'; status = $(if ($result.deadlock -ceq 'review-required') { 'pending' } else { $result.deadlock }); reason = "TLC deadlock disposition: $($result.deadlock)." })
 $gates.Add(@{ id = 'formal-policy-compliance'; status = 'pending'; reason = 'Review model obligations, bounds and policy before declaring compliance' })
 Save-SkillJson $result (Join-Path $work 'result.json')
 if ($inputs.Contains('coverage-policy.yaml')) {

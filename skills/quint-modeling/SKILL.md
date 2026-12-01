@@ -460,3 +460,11 @@ README with recorded `quint run` output for TLA+, a comment block for an interac
 
 For everything syntactic — operators, undefined-behavior rules, `basicSpells`, the CLI flags —
 consult the **quint-lang** reference rather than reproducing it here.
+
+## Pinned verification runner
+
+Use [Invoke-QuintVerification.ps1](scripts/Invoke-QuintVerification.ps1) with an installed Node 22.16.0 executable, Quint 0.35.0 CLI entrypoint and Java 21 on PATH. The runner stages the authoritative Markdown and hashed dependencies, re-extracts the model, type checks and verifies each property separately. It requests Apalache 0.62.4 for translation and bounded checking. The CLI starts its backend on a loopback port selected per check. The worker must allow a local listener.
+
+Select TLC for finite exploration and supported temporal properties. The TLC wrapper disables deadlock checking, so supply a separate reviewed assessment for governance. A TLC violation log retains the raw state sequence and the named property binding from the isolated invocation. For Apalache specify an explicit max-steps bound in the manifest. This profile blocks Apalache temporal checks. Custom backend override flags and configurations require a separately reviewed profile.
+
+Use model-mutation-testing for isolated campaigns and verification-governance to aggregate checker evidence with the applicable reviews.

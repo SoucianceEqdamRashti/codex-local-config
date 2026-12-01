@@ -6,7 +6,7 @@ Set-StrictMode -Version Latest
 $skill = Split-Path $PSScriptRoot
 $extract = Join-Path $skill 'scripts/Export-LiterateModel.ps1'
 if (-not $Quint) {
-    $command = Get-Command quint -CommandType Application -ErrorAction SilentlyContinue
+    $command = Get-Command quint -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($command) { $Quint = $command.Source }
 }
 if ($Quint) { $Quint = (Get-Command $Quint -CommandType Application).Source }
@@ -25,7 +25,7 @@ try {
     } else { 'SKIP Quint typecheck: Quint is unavailable.' }
 
     if ($TlaToolsJar) {
-        $java = (Get-Command java -CommandType Application).Source
+        $java = (Get-Command java -CommandType Application | Select-Object -First 1).Source
         $null = & $extract -Specification "$skill/examples/transactional-outbox.md" -OutputRoot $root
         & $java -cp $TlaToolsJar tla2sany.SANY 'Outbox.tla'
         if ($LASTEXITCODE) { throw 'TLA+ SANY failed.' }
@@ -38,11 +38,12 @@ try {
         'PASS TLC finite state and temporal checks (outbox)'
         $mutant = Join-Path $root 'mutant'
         $null = [IO.Directory]::CreateDirectory($mutant)
-        $original = [IO.File]::ReadAllText((Join-Path $root 'Outbox.tla'))
+        $original = [IO.File]::ReadAllText("$skill/examples/transactional-outbox.md")
         $changed = $original.Replace("order' = TRUE /\ intent' = TRUE", "order' = FALSE /\ intent' = FALSE")
         if ($changed -ceq $original) { throw 'The controlled mutation did not change the model.' }
-        [IO.File]::WriteAllText((Join-Path $mutant 'Outbox.tla'), $changed)
-        Copy-Item -LiteralPath 'Outbox.cfg' -Destination $mutant
+        $mutantSpec = Join-Path $mutant 'transactional-outbox.md'
+        [IO.File]::WriteAllText($mutantSpec, $changed)
+        $null = & $extract -Specification $mutantSpec -OutputRoot $mutant
         Push-Location $mutant
         try {
             $PSNativeCommandUseErrorActionPreference = $false

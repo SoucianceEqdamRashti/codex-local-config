@@ -1,6 +1,6 @@
 #requires -Version 7.4
 param([string]$GovernanceRoot = [IO.Path]::GetFullPath("$PSScriptRoot/../../verification-governance"),
-      [string]$RequirementsRoot = [IO.Path]::GetFullPath("$PSScriptRoot/../../requirements-engineering"))
+      [string]$RequirementsRoot = [IO.Path]::GetFullPath("$PSScriptRoot/../../requirements-engineering"), [string]$Node, [string]$QuintCli)
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $extract = Join-Path $PSScriptRoot '../scripts/Export-LiterateModel.ps1'
@@ -126,6 +126,45 @@ try {
         $summary = & $validate @options
         Require ($summary.Structure -ceq 'valid' -and $summary.Evidence -ceq 'pending') 'Unexpected manifest result'
     }
+    Case 'ExportsActualManifestToDesignInventory' {
+        $inventory = & "$skill/../model-based-test-design/scripts/Export-ModelInventory.ps1" -ProjectRoot $root -Manifest 'manifest.json' | ConvertFrom-Json -AsHashtable
+        Require ($inventory.targets.Count -eq 7) 'Expected six safety intents and one observable transition'
+        Require ($inventory.inputs['generated/Authentication.qnt'] -ceq (Hash 'generated/Authentication.qnt')) 'Generated model is missing from inventory inputs'
+        Require ($inventory.targets[-1].id -ceq 'AUTH-HANDLE') 'The transition must use the manifest action ID'
+    }
+    if ($Node -or $QuintCli) {
+        if (-not $Node -or -not $QuintCli) { throw 'Supply both Node and QuintCli.' }
+        $model.verification.backend = 'tlc'
+        $model.verification.checkMode = 'exhaustive-finite'
+        PutJson 'manifest.json' $model
+        PutJson 'mutations.json' @{
+            schemaVersion=1; verificationPlan='manifest.json'
+            mutations=@(@{
+                id='AUTH-AllowDenied'; category='guard'; action='AUTH-HANDLE'
+                requirementIds=@('AUTH-DENIAL'); intentIds=@('AUTH-DENIAL-P1')
+                propertyIds=@('AUTH-RESPONSE'); critical=$true
+                rationale='Allow a denied request to return success.'; disposition='run'
+                before='else 201 else 401'; after='else 201 else 200'
+            })
+        }
+        Case 'QuintChecksAuthenticationAndDetectsIsolatedMutation' {
+            $result = & "$skill/../model-mutation-testing/scripts/Invoke-QuintMutation.ps1" -ProjectRoot $root -Plan 'mutations.json' -Output 'quint-run' -Node $Node -QuintCli $QuintCli
+            Require ($result.baseline.outcome -ceq 'passed') "Unexpected baseline outcome: $($result.baseline.outcome)"
+            $mutant = $result.mutations[0]
+            Require ($mutant.status -ceq 'detected') "Unexpected mutant outcome: $($mutant.status) $($mutant.reason)"
+            Require ($mutant.violatedProperty -ceq 'responseContract') 'Incorrect invariant attribution'
+            Require (Test-Path -LiteralPath (Join-Path $root $mutant.counterexample)) 'Missing preserved counterexample'
+            $trace = & "$skill/../model-trace-replay/scripts/Read-TlcTextTrace.ps1" -Path (Join-Path $root $mutant.counterexample)
+            Require ($trace.States[-1].status -eq 200 -and $trace.ActionSymbols[-1] -ceq 'handle') 'Unexpected authentication counterexample trace'
+            $summary = & "$GovernanceRoot/scripts/Test-VerificationEvidence.ps1" -ProjectRoot $root -Path "$root/quint-run/baseline/governance.json" -RequiredInputs @('model.md','manifest.json','generated/Authentication.qnt')
+            Require ($summary.Status -ceq 'pending') 'A checker result must remain pending at governance level'
+            $targets = & "$skill/../model-based-test-design/scripts/Export-RegressionTargets.ps1" -ProjectRoot $root -MutationReport 'quint-run/mutation-report.json'
+            Require ($targets.Targets.Count -eq 1 -and $targets.Targets[0].requirements[0] -ceq 'AUTH-DENIAL') 'Mutation regression lost requirement traceability'
+        }
+        $model.verification.backend = 'apalache'
+        $model.verification.checkMode = 'bounded'
+        PutJson 'manifest.json' $model
+    }
     $model.requirementIds += 'AUTH-UNDEFINED'
     PutJson 'manifest.json' $model
     Case 'RejectsUnknownRequirement' { & $validate @options } 'Unknown requirement'
@@ -160,6 +199,10 @@ try {
     Case 'ManifestRejectsModifiedGeneratedFile' { & $validate @options } 'drift'
     Put 'generated/Authentication.qnt' $code
     Put 'architecture.md' 'Changed architecture fixture'
+    $inventoryExporter = "$skill/../model-based-test-design/scripts/Export-ModelInventory.ps1"
+    Case 'InventoryRejectsStaleManifestInput' {
+        & $inventoryExporter -ProjectRoot $root -Manifest 'manifest.json'
+    } 'Stale manifest input'
     Case 'RejectsStaleManifestInput' { & $validate @options } 'Stale manifest input'
     $model.inputs['architecture.md'] = Hash 'architecture.md'
     Case 'RejectsIllustrativeEvidenceClaim' { & $validate @options -RequireEvidence } 'Illustrative models cannot claim'
@@ -198,6 +241,43 @@ try {
         $summary = & $validate @options -RequireEvidence
         Require ($summary.Evidence -ceq 'passed-records') 'Wrong evidence summary'
     }
+    $aggregate = "$GovernanceRoot/scripts/Merge-FormalVerificationEvidence.ps1"
+    $report.gates[7].reason = 'Quint apalache checked responseContract.'
+    $report.gates[8].reason = 'Quint apalache checked deniedWrites.'
+    PutJson 'evidence.json' $report
+    Case 'AggregateRejectsMissingRequiredMutationCampaign' {
+        & $aggregate -ProjectRoot $root -Manifest 'manifest.json' -CheckerEvidence 'evidence.json'
+    } 'Missing model mutation campaign'
+    $campaign = @{
+        schemaVersion=1; inputs=$report.inputs; artifacts=@{'evidence.json'=(Hash 'evidence.json');'formal.log'=(Hash 'formal.log')}
+        originalPreserved=$true; obligationStatus='passed'; policyStatus='pending'; diagnostic=$null
+        baseline=@{outcome='passed';resultPath='evidence.json'}
+        mutations=@(@{
+            id='FIXTURE-MUTANT'; obligation=@{critical=$true};status='detected';reason='Synthetic contract fixture'
+            mutantHash=(Hash 'model.md');resultPath='evidence.json';counterexample='formal.log';violation='safety';violatedProperty='responseContract'
+        })
+    }
+    PutJson 'campaign.json' $campaign
+    $disposition = Get-Content -LiteralPath "$root/evidence.json" -Raw | ConvertFrom-Json -AsHashtable
+    $disposition.gates = @($disposition.gates | Where-Object id -in 'deadlock','counterexamples','mutation-survivors')
+    $disposition.inputs['evidence.json'] = Hash 'evidence.json'
+    $disposition.inputs['campaign.json'] = Hash 'campaign.json'
+    PutJson 'disposition.json' $disposition
+    $merge = @{
+        ProjectRoot=$root; Manifest='manifest.json'; CheckerEvidence='evidence.json'
+        MutationReport='campaign.json'; DispositionEvidence='disposition.json'
+    }
+    Case 'AggregatesSyntheticRecordsAgainstPolicy' {
+        $out = & $aggregate @merge
+        Put 'aggregate.json' $out
+        $result = & "$GovernanceRoot/scripts/Test-VerificationEvidence.ps1" -ProjectRoot $root -Path "$root/aggregate.json" -RequiredInputs @('evidence.json','campaign.json','disposition.json') -RequirePassed
+        Require ($result.Status -ceq 'passed') 'Expected passing synthetic aggregate'
+    }
+    Case 'AggregateRejectsStaleCheckerLog' {
+        Put 'formal.log' 'Changed after evidence generation.'
+        try { & $aggregate @merge }
+        finally { Put 'formal.log' 'Synthetic fixture log for structural tests. No model checker execution is claimed.' }
+    } 'Stale artifact'
     $gates = $report.gates
     $report.gates = @($gates | Where-Object id -CNE 'model-check')
     PutJson 'evidence.json' $report

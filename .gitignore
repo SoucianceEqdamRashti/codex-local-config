@@ -198,6 +198,9 @@ _TeamCity*
 
 # Coverlet is a free, cross platform Code Coverage Tool
 coverage*.json
+!/skills/verification-governance/schemas/coverage-policy.schema.json
+!/skills/model-based-test-design/schemas/coverage-report.schema.json
+!/skills/model-based-test-design/templates/coverage-report.json
 coverage*.xml
 coverage*.info
 
