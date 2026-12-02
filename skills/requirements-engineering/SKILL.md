@@ -18,3 +18,7 @@ Use repository instructions and the assigned role to determine scope and ownersh
 For shared policy and evidence contracts use `verification-governance`; retain the requirements-specific validator and its v1/v2 compatibility. The canonical policy template is in that skill.
 
 See [upstream attribution and license](NOTICE.md).
+
+## Feature-scoped artifacts
+
+For feature-first projects, use the primary agent’s resolved feature context and the verification-governance `references/feature-context.md` contract. Keep outputs in the owning feature directory; keep the project root and coverage policy unchanged. Reference authoritative shared artifacts rather than copying them. Carry the resolved context, requirements view and all source dependency hashes in applicable evidence and handovers. Do not independently edit generated requirements or regenerate upstream artifacts without routing changes to their owner. Legacy projects without a feature index retain their existing paths.

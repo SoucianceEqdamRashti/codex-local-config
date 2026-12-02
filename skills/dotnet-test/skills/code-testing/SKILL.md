@@ -24,6 +24,8 @@ agent for broad or multi-stage requests.
 
 When consuming a structured .NET test-design handover, use [INTEGRATION.md](INTEGRATION.md) for obligation mapping, RED/GREEN evidence, property verification, trace replay and implementation mutation gates. Preserve the approved project coverage policy and use verification-governance for the final evidence envelope.
 
+Keep native Stryker as the primary mutation engine. Use targeted native recovery for eligible skips before collecting exceptional literal evidence. See [mutation verification](references/implementation-mutation.md) for identity, execution provenance and row attribution.
+
 ## Non-negotiable execution contract
 
 **Check pipeline ownership first.** If the active agent is
@@ -387,3 +389,11 @@ During implementation, build and test the narrow target. Run a solution or
 workspace-level command only for broad work, when the repository contract uses
 that entry point, or when the targeted change can affect other projects. Do not
 turn a focused test request into an unconditional full non-incremental build.
+
+## HTTP and property test boundaries
+
+Use the [HTTP test boundaries](references/http-test-boundaries.md) guidance when header bytes, framework normalization, or test cost affects an oracle.
+
+## Feature-scoped verification
+
+Consume the feature-local test plan and resolved feature context supplied by the primary agent. Preserve inherited requirement IDs, include source dependency hashes in execution evidence, and keep feature-specific reports under the feature verification directory. Run affected cross-feature regressions without duplicating authoritative requirements.

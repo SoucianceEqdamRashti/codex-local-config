@@ -119,6 +119,10 @@ These are default engineering rules for all agents. Follow more specific reposit
 
 ### Applicability and delegation
 
+- Before verification workflows, run the verification-governance readiness check for the applicable phases. Share common blockers once. Record structural and freshness checks separately from official handover acceptance.
+- Use the resolved context to distinguish feature, owner and system responsibilities. Confirm evidence is current before reuse. Freeze the mutation acceptance scope before outcomes. Use pilot results to strengthen tests and retain mandatory campaigns.
+- Record actual phase, tool and specialist execution metrics. Distinguish application work, migration, verification, overlap and tooling rework.
+
 - The primary agent owns delegation, persistence of read-only reviewer outputs, handover validation, phase transitions and final acceptance. Explicitly invoke available specialists; configuration alone does not execute a workflow. Avoid recursive delegation and conflicting concurrent writes.
 - Use proportionate workflows. Routine fixes, documentation, UI-only work and infrastructure changes do not automatically require formal models or a complete engineering artifact set. Preserve relevant security and validation requirements.
 - For significant behavioral changes, obtain readiness from `requirements`, then architecture review from `architect` where relevant. Identify formal-model candidates based on concurrency, distributed state, asynchronous delivery, consistency, security-sensitive behavior and failure recovery. Record justified exclusions.
@@ -140,26 +144,87 @@ These are default engineering rules for all agents. Follow more specific reposit
 - Prefer generic bounded domains over named scenarios where useful. Define independent properties, explicit fairness where applicable, atomicity, assumptions, bounds and exclusions. Use verification-governance as the owner of the coverage-policy template and aggregate formal verification gate. Hand individual checker results and mutation reports to the aggregate validator with required reviewed dispositions. Verify exact model inputs with the appropriate backend; distinguish simulation from model checking and report unsupported or unchecked properties.
 - Evaluate controlled model mutations separately from the baseline; preserve baseline integrity and classify surviving mutants. Generate reproducible ITF traces where supported and useful, and retain counterexamples with human-readable explanations. Bounded model verification does not prove implementation correctness.
 
+### Feature-first engineering artifacts and shared ownership
+
+- Apply vertical slice organization to engineering artifacts as well as application code. For new significant features, establish a stable feature ID and directory before delegation. Reuse an existing feature directory when extending its behavior; do not create a new slice for every bug fix.
+- Default to `engineering/features/<feature-id>-<slug>/` for feature-specific requirements, architecture, models, test design, verification, handovers and evaluation reports. Use `engineering/shared/` for genuinely system-wide requirements, architecture and composed models. Keep reusable skill assets outside project artifacts.
+- Maintain a lightweight `engineering/feature-index.json` for discovery and a `feature.json` in each feature directory identifying the stable feature ID, name, dependencies, authoritative artifact locations and lifecycle status. Reuse existing compatible manifest contracts; do not invent incompatible mandatory schemas. The primary owns these indexes and validates unique IDs, resolvable paths and dependencies.
+
+Illustrative layout (create only applicable artifacts):
+
+```text
+engineering/
+  feature-index.json
+  features/
+    AUTH-01-api-key-authentication/
+      feature.json
+      requirements.json
+      architecture.md
+      models/
+      test-design/
+      verification/
+      handovers/
+    PROD-03-update-product/
+      feature.json
+      requirements.json
+      architecture.md
+      models/
+      test-design/
+      verification/
+      handovers/
+      evaluation.md
+      evaluation.json
+  shared/
+    requirements.json
+    architecture.md
+    models/
+    verification/
+  reports/
+    system-verification.md
+coverage-policy.yaml
+AGENTS.md
+```
+
+#### Shared requirements and models
+
+- Each normative requirement has exactly one authoritative owner and stable project-wide ID. Feature-local requirements belong to their feature; genuinely system-wide requirements belong to `engineering/shared/requirements.json`. A reusable capability such as API key authentication may remain owned by its own feature rather than being moved to shared solely because other features depend on it.
+- Reference shared or other feature requirements by stable ID and authoritative project-relative artifact path; never copy their normative statements into independently maintained feature requirements. Use feature-specific acceptance criteria and obligations to demonstrate that the shared contract applies to the new feature (for example, authentication on Update Product).
+- Resolve the effective requirement set from local requirements, applicable shared requirements and explicit dependencies before architecture, modelling and test design. Preserve ownership, IDs, risk, property intents and provenance. Use existing requirements schemas and validators; if a consumer requires a single requirements document, derive a deterministic, schema-valid projection where supported, clearly mark it generated and retain source references and hashes. Never treat a projection as a second authoritative source.
+- Reuse shared formal models and properties where their scope covers the new feature. Extend the owning model when its domains or behavior change; use feature-local models for feature-specific behavior and shared composed models for cross-feature interactions. Do not duplicate models or assume prior verification covers newly introduced endpoints or interactions.
+- Assess changes to shared requirements, architecture, models and implementation contracts against all dependent features. Record affected requirements, models, tests and evidence; invalidate and reverify affected downstream artifacts. Preserve unaffected valid evidence where its scope and dependencies remain valid. Missing dependencies, conflicting IDs, unresolved references and stale mandatory evidence prevent a ready handover.
+- Keep system-level reports as aggregations of current feature and shared evidence, not independent sources of requirements. Deduplicate shared requirement IDs in system coverage denominators while retaining feature-specific applicability and execution obligations.
+
+#### Feature context and migration
+
+- The primary resolves the project root, feature ID, feature root, shared root, dependency artifacts and root coverage policy before delegation. Pass this context and explicit input/output paths to every specialist. Resolve evidence paths relative to the project root, not the current working directory or feature root; hash exact source bytes, including applicable shared and transitive dependencies.
+- Inspect actual skill schemas, scripts and supported path parameters before execution. Prefer explicit paths over hardcoded global artifact directories. If a tool cannot consume feature-scoped or multi-source inputs, document the incompatibility and use a validated adapter only when supported; otherwise report the affected gate as blocked or pending. Do not fabricate validation or silently duplicate authoritative artifacts to satisfy a tool.
+- For existing artifact-type layouts, migrate incrementally when requested or justified. Preserve IDs, source ownership and history; update references, indexes and links, and regenerate or revalidate affected evidence. Do not perform unrelated bulk moves or maintain two authoritative layouts. Respect an explicitly established repository-specific equivalent structure.
+- Keep feature evaluation reports with the feature and system-wide summaries under `engineering/reports/`. For workflow evaluations, record actual delegation, first-pass handover acceptance, rework, automated versus reasoning-based transformations, verification outcomes and blockers. Do not require evaluation reports for routine changes.
+
+#### Feature closeout PR review
+
+- At feature closeout, the primary agent uses the `pr-review` skill to generate `pr-review.md` at the resolved feature root and a concise suggested pull request description linking to it. Derive the review from existing authoritative outputs and the actual source diff. Preserve requirements ownership and distinguish feature-local, dependency, system release and human PR approval.
+
 ### Handover contracts and artifacts
 
-Use `engineering/` for instantiated project artifacts unless the repository defines an equivalent location. Reuse valid existing artifacts. Keep reusable methods, schemas, templates and scripts in skills rather than duplicating them in global instructions.
+Use the resolved feature root or shared root for instantiated project artifacts. In the table below, `<scope>` means the owning feature directory or `engineering/shared/`, not the project root. Reuse valid existing artifacts. Keep reusable methods, schemas, templates and scripts in skills rather than duplicating them in global instructions.
 
 | Owner | Artifact or evidence |
 | --- | --- |
-| requirements / primary | `engineering/requirements/requirements.json`: approved EARS statements, IDs, actors, conditions, observable outcomes, prohibited behavior, risk and open questions |
-| architect / primary | `engineering/architecture/`: architecture decisions, state ownership, concurrency, atomicity and failure semantics |
-| formal-modeler | `engineering/models/model-index.json`, per-model literate Markdown or native TLA+ source/configuration, manifests, generated artifacts and applicable traces; model verification evidence under `engineering/verification/` |
-| test-design | `engineering/test-design/test-plan.json`, referenced cases, properties, sequences, trace mappings and design coverage evidence |
+| requirements / primary | `<scope>/requirements.json`: approved EARS statements, IDs, actors, conditions, observable outcomes, prohibited behavior, risk and open questions |
+| architect / primary | `<scope>/architecture.md` and applicable ADRs: architecture decisions, state ownership, concurrency, atomicity and failure semantics |
+| formal-modeler | `<scope>/models/model-index.json`, per-model literate Markdown or native TLA+ source/configuration, manifests, generated artifacts and applicable traces; model verification evidence under `<scope>/verification/` |
+| test-design | `<scope>/test-design/test-plan.json`, referenced cases, properties, sequences, trace mappings and design coverage evidence |
 | dotnet-tester | Executable tests, obligation-to-test mappings, RED/GREEN evidence and execution results |
 | dotnet-coder | Implementation, build/test evidence and documented conflicts |
 | dotnet-security-tester / ci-cd | Independent security findings and automated gate evidence as applicable |
 
-- Handovers record producer, consumer, input revisions/hashes, outputs, status (ready, blocked or pending), assumptions, limitations, blockers and applicable gate evidence. Validate schemas when available, references and evidence freshness before proceeding. A ready design is not verified implementation.
-- Maintain stable traceability from requirements to formal properties (where applicable), test obligations, executable tests and results. Model manifests identify domains, constraints, actions, guards, properties, observables, bounds and verification evidence. Do not duplicate authoritative requirements in separately maintained model-intent files.
+- Store handovers under `<scope>/handovers/`. Handovers record feature or shared scope, producer, consumer, input revisions/hashes (including applicable dependency artifacts), outputs, status (ready, blocked or pending), assumptions, limitations, blockers and applicable gate evidence. Validate schemas when available, references and evidence freshness before proceeding. A ready design is not verified implementation.
+- Maintain stable cross-feature traceability from authoritative requirement IDs to formal properties (where applicable), test obligations, executable tests and results. Model manifests identify domains, constraints, actions, guards, properties, observables, bounds and verification evidence. Do not duplicate authoritative requirements in separately maintained model-intent files.
 
 ### Test design and implementation verification
 
-- Cover modelled and unmodelled requirements. Derive feasible input partitions, constraints, boundaries, relevant transitions, independent expected outcomes and applicable counterexample regressions. Use deterministic combinatorial tooling such as NIST ACTS where applicable; measure feasible coverage independently. Prefer exhaustive testing for cheap small domains, not arbitrary test counts or one test per explored model state.
+- Cover modelled and unmodelled requirements, including applicable shared requirements and cross-feature regression obligations. Derive feasible input partitions, constraints, boundaries, relevant transitions, independent expected outcomes and applicable counterexample regressions. Use deterministic combinatorial tooling such as NIST ACTS where applicable; measure feasible coverage independently. Prefer exhaustive testing for cheap small domains, not arbitrary test counts or one test per explored model state.
 - Use property-based tests with reproducible seeds, independent oracles and minimized failures. Use the existing compatible framework; prefer Hedgehog where configured and Bogus for realistic data where useful.
 - Map model traces to controllable application operations and observable assertions before replay. Do not assume every internal model action is externally controllable. Document infeasible mappings and use appropriate test hooks or alternative evidence without weakening contracts.
 - For critical races, prefer deterministic schedules, barriers and controlled synchronization over sleeps or timing-only assertions. Distinguish concurrency correctness from load/capacity testing. Preserve real database and authorization integration standards.
@@ -169,7 +234,7 @@ Use `engineering/` for instantiated project artifacts unless the repository defi
 
 - Resolve the project root using the Git repository root (or the explicitly established project root for non-Git work). Read `<project-root>/coverage-policy.yaml` before applicable formal modelling, test design, test implementation and verification.
 - The project policy is authoritative for applicable quality gates. If missing and the workflow requires it, propose a draft from the [verification-governance policy template](skills/verification-governance/templates/coverage-policy.yaml) when available and obtain approval before claiming compliance. Do not silently invent thresholds or block unrelated routine work solely because no policy exists.
-- Include policy path and SHA-256 hash in applicable handovers and verification reports. Record tool versions, exact commands, input hashes, configurations, seeds, results and exclusions as relevant. Use deterministic validators and gate scripts when available; do not claim a missing validator ran.
+- Use one authoritative project-root policy across all feature and shared scopes; do not introduce feature-local policy overrides that weaken its gates. Include policy path and SHA-256 hash in applicable handovers and verification reports. Record tool versions, exact commands, input hashes, configurations, seeds, results and exclusions as relevant. Use deterministic validators and gate scripts when available; do not claim a missing validator ran.
 - Missing mandatory tools, stale evidence, timeouts, unsupported properties and unexecuted gates are blocked or pending, not passing. Report unmet criteria and route them to the owning specialist. CI/CD must enforce applicable mandatory gates and preserve evidence artifacts; never claim verification from agent descriptions alone.
 
 ## Local Validation and Completion
@@ -191,4 +256,4 @@ Before finalizing, verify: requirements met; public contracts and security revie
 
 ## Skills and Documentation
 
-Use available relevant `SKILL.md` files for specialized workflows. For this verification workflow, discover `requirements-engineering`, `quint-modeling`, `tla-modeling`, `literate-specification`, `model-based-test-design`, `model-mutation-testing`, `model-trace-replay`, `concurrency-testing`, `property-based-testing`, `mutation-testing` and `dotnet-testing` as applicable. Load only relevant skills; report missing capabilities rather than assume installation. Retain existing Azure, Bicep, security and CI/CD skills. Treat skills as task guidance rather than reasons to add complexity. Prefer official .NET, ASP.NET Core, EF Core, xUnit, and Azure documentation; use Microsoft Learn MCP when configured. When documentation conflicts with the installed SDK/package version, verify the version-specific behavior before coding.
+Use available relevant `SKILL.md` files for specialized workflows. For this verification workflow, discover `verification-governance`, `requirements-engineering`, `quint-modeling`, `tla-modeling`, `literate-specification`, `model-based-test-design`, `model-mutation-testing`, `model-trace-replay`, `concurrency-testing`, `property-based-testing`, `mutation-testing` and `dotnet-testing` as applicable. Load only relevant skills; report missing capabilities rather than assume installation. Retain existing Azure, Bicep, security and CI/CD skills. Treat skills as task guidance rather than reasons to add complexity. Prefer official .NET, ASP.NET Core, EF Core, xUnit, and Azure documentation; use Microsoft Learn MCP when configured. When documentation conflicts with the installed SDK/package version, verify the version-specific behavior before coding.

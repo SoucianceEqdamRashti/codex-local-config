@@ -601,6 +601,12 @@
         "requireApplicableModelTraceReplay": {
           "type": "boolean"
         },
+        "allowReviewedExecutionDetections": {
+          "type": "boolean"
+        },
+        "allowNativeTimeoutDetectionCredit": {
+          "type": "boolean"
+        },
         "criticalMutationsMustBeDetected": {
           "type": "boolean"
         },

@@ -1,0 +1,12 @@
+{
+  "featureId": "PROD-03",
+  "name": "Update Product",
+  "dependencies": [
+    "AUTH-01"
+  ],
+  "requirements": "requirements.json",
+  "architecture": "architecture.md",
+  "status": "draft",
+  "sharedRequirements": [],
+  "sharedArtifacts": []
+}

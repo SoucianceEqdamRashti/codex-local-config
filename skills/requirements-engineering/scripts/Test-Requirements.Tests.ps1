@@ -158,7 +158,9 @@ try {
     Confirm-Case 'GateRejectsUnapprovedPolicy' {
         & $validator -Path $artifact -ProjectRoot $project.FullName -RequireApprovedPolicy
     } 'gate requires approval'
-    "approval: {status: approved}" | Set-Content -LiteralPath $policyFile
+    $policyTemplate = Get-Content "$PSScriptRoot/../../verification-governance/templates/coverage-policy.yaml" -Raw
+    $policyTemplate.Replace('status: pending', 'status: approved').Replace('approvedBy: null', 'approvedBy: fixture') |
+        Set-Content -LiteralPath $policyFile
     $doc.coveragePolicy.status = 'approved'
     Save-Json $doc $artifact
     Confirm-Case 'RejectsStalePolicyHash' {

@@ -170,8 +170,17 @@ if (-not $Illustrative -and $policy.status -cne 'not-applicable') {
     }
 }
 
+if ($RequireApprovedPolicy) {
+    $null = & "$PSScriptRoot/../../verification-governance/scripts/Test-CoveragePolicy.ps1" -ProjectRoot $root -RequireApproved
+}
+
+if ($EvidencePath.Count) {
+    . "$PSScriptRoot/../../verification-governance/scripts/Common.ps1"
+}
 foreach ($recordPath in $EvidencePath) {
-    $record = Get-Content -LiteralPath $recordPath -Raw | ConvertFrom-Json -AsHashtable
+    $recordJson = Get-Content -LiteralPath $recordPath -Raw
+    Assert-UniqueJsonKeys $recordJson
+    $record = $recordJson | ConvertFrom-Json -AsHashtable
     if ($record -isnot [System.Collections.IDictionary] -or -not $record.Contains('inputs') -or
         $record.inputs -isnot [System.Collections.IDictionary]) {
         throw 'Evidence must contain an inputs map of project-relative paths to SHA-256 hashes.'
@@ -182,11 +191,18 @@ foreach ($recordPath in $EvidencePath) {
     if ($policy.status -cin @('approved', 'unapproved') -and -not $record.inputs.Contains($policy.path)) {
         throw 'Evidence omits the applicable coverage policy input.'
     }
+    Assert-UniqueArtifactPaths @($record.inputs.Keys)
     foreach ($inputPath in $record.inputs.Keys) {
-        $inputFile = Get-ProjectFile $inputPath
-        if (-not (Test-Path -LiteralPath $inputFile -PathType Leaf) -or
-            $record.inputs[$inputPath] -cne (Get-Sha256 $inputFile)) {
-            throw "Stale or unresolved evidence input: $inputPath"
+        try { $actualHash = Get-Hash $root $inputPath }
+        catch {
+            $diagnostic = Get-GovernanceDiagnostic $_
+            if ($diagnostic -and $diagnostic.code -ceq 'ARTIFACT_NOT_FOUND') {
+                throw "Stale or unresolved evidence input: $inputPath"
+            }
+            throw
+        }
+        if ($record.inputs[$inputPath] -cne $actualHash) {
+            Throw-GovernanceDiagnostic EVIDENCE_STALE "Stale or unresolved evidence input: $inputPath" $inputPath
         }
     }
 }

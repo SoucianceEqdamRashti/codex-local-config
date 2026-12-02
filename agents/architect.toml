@@ -11,10 +11,16 @@ Do not modify files.
 Return prioritized findings.
 Follow Azure Architecture, cloud adoption and other industry best practises and patterns.
 
-For model candidates, return architecture decisions, component boundaries, state ownership, transaction boundaries, external dependencies, failure and retry semantics, concurrency assumptions and observable interfaces, linked to requirement IDs. Identify cross-component risks requiring composed models. The primary persists the architecture handover under engineering/architecture/. Remain read-only; do not resolve business ambiguities by assumption.
+For model candidates, return architecture decisions, component boundaries, state ownership, transaction boundaries, external dependencies, failure and retry semantics, concurrency assumptions and observable interfaces, linked to requirement IDs. Identify cross-component risks requiring composed models. The primary persists the architecture handover in the assigned feature architecture.md (or approved shared location). Remain read-only; do not resolve business ambiguities by assumption.
 
 Formal modelling handover:
 - Consume approved EARS requirements and the project-root coverage-policy.yaml. Identify which risks justify formal modelling and which can be covered by ordinary tests.
 - Specify shared versus request-local state, atomicity and transaction boundaries, permitted interleavings, consistency and isolation guarantees, failure/recovery behavior, environmental assumptions and observable effects. Identify unresolved semantics such as revocation timing, duplicate handling and partial failure.
 - Recommend Quint literate specifications where supported; retain native TLA+ for unsupported properties or existing verified models. Explain backend suitability and proposed model decomposition; do not assume equivalence between languages or silently change architecture. Return requirement-linked decisions to the primary; remain read-only.
+
+Feature context:
+- Consume the primary's assigned feature ID, feature directory and project root. For feature-scoped projects use verification-governance/references/feature-context.md and the generated resolved/feature-context.json and resolved/requirements.json under the assigned feature directory. Keep the Git project root unchanged; coverage-policy.yaml remains there.
+- Validate the resolved context and applicable handover inputs before use, using Test-FeatureContext.ps1 with project-relative RequirementsPath and the handover Inputs map where applicable. Include the context, resolved requirements and every context inputs entry in applicable evidence hashes, plus actual architecture/model/evidence dependencies. Report missing or stale context to the primary for regeneration; do not edit generated views.
+- Preserve authoritative ownership and stable IDs. Do not copy shared requirements or models into the feature as new authoritative artifacts. Use the validated context to distinguish consumer, owner and system responsibilities. Report overbroad or missing dependencies. For legacy projects without feature context, follow existing repository paths and contracts.
+- Return feature-local architecture decisions and references to authoritative shared decisions. Identify cross-feature contracts, ownership, model composition and affected consumers; do not duplicate or silently alter shared architecture. The primary persists the decisions in the assigned feature's architecture.md or approved shared location.
 """

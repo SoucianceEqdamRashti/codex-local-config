@@ -1,0 +1,9 @@
+# Verification snapshots and evidence lifecycle
+
+Run `python scripts/New-VerificationSnapshot.py <git-root> <new-external-directory>` from the governance skill location. Use a directory on the Linux filesystem for WSL verification when available. Run with native Python and Git on Windows otherwise. The snapshot includes intended tracked and non-ignored untracked working files and records exact SHA-256 values and the base revision. Review the input set beforehand. Place secrets and transient output under ignored paths. Build, run ordinary tests, collect coverage and stage mutation campaigns in distinct snapshots or output directories. A failed copy leaves scratch output for diagnosis and no completed manifest.
+
+Keep authoritative inputs and ownership under version control. Commit canonical generated artifacts when downstream contracts consume them. Pin portable inputs with Git attributes such as `text eol=lf` and preserve prior exact-byte evidence by reference. Keep platform-specific logs as raw evidence with hashes and record the tool version, command and source snapshot. Keep instrumented builds, databases and mutant source copies in disposable staging. Label the original revision of historical evidence.
+
+Use explicitly requested local, dependency and release acceptance scopes. Report the scope evaluated alongside executable observations and the separate official policy result. An unresolved mandatory obligation remains pending in the scope that owns it. A feature decision cannot authorize reclassifying a security obligation.
+
+For timing, record elapsed wall time and command durations separately. Record start and end times for measurements available from the tooling and identify overlapping runs. Separate artifact validation, consumer usability and official policy acceptance. Count specialist invocations and rework only from recorded executions.

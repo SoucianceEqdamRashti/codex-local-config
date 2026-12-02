@@ -1,0 +1,325 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "acceptanceScope",
+    "productionScope",
+    "riskProfile",
+    "inputs",
+    "greenEvidence",
+    "greenGateId",
+    "criticalObligations",
+    "campaigns"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "acceptanceScope": {
+      "type": "string",
+      "minLength": 1
+    },
+    "productionScope": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "riskProfile": {
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ]
+    },
+    "inputs": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      }
+    },
+    "greenEvidence": {
+      "type": "string",
+      "minLength": 1
+    },
+    "greenGateId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "criticalObligations": {
+      "type": "array",
+      "minItems": 0,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "file",
+          "mutator",
+          "replacement",
+          "location",
+          "acceptedKillingTests"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "file": {
+            "type": "string",
+            "minLength": 1
+          },
+          "mutator": {
+            "type": "string",
+            "minLength": 1
+          },
+          "replacement": {
+            "type": "string"
+          },
+          "location": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "start",
+              "end"
+            ],
+            "properties": {
+              "start": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "line",
+                  "column"
+                ],
+                "properties": {
+                  "line": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "column": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              },
+              "end": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "line",
+                  "column"
+                ],
+                "properties": {
+                  "line": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "column": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          },
+          "acceptedKillingTests": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "campaigns": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "scope",
+          "testProjects",
+          "testBoundary",
+          "configuration",
+          "productionRoot",
+          "coverageAnalysis",
+          "runner",
+          "toolVersion",
+          "parallelism",
+          "budgetSeconds",
+          "command",
+          "testSources"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "pilot",
+              "acceptance",
+              "shared-regression",
+              "recovery"
+            ]
+          },
+          "scope": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "testProjects": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "testBoundary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "configuration": {
+            "type": "string",
+            "minLength": 1
+          },
+          "productionRoot": {
+            "type": "string",
+            "minLength": 1
+          },
+          "coverageAnalysis": {
+            "enum": [
+              "off",
+              "perTest",
+              "all",
+              "perTestInIsolation"
+            ]
+          },
+          "runner": {
+            "enum": [
+              "mtp",
+              "vstest"
+            ]
+          },
+          "toolVersion": {
+            "const": "5.2.0"
+          },
+          "parallelism": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "budgetSeconds": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "command": {
+            "type": "string",
+            "minLength": 1
+          },
+          "testSources": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "candidateIdentities": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "recovery"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "required": [
+                "candidateIdentities"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "candidateIdentities"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "recoveryEnvironment": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "campaigns": {
+            "contains": {
+              "properties": {
+                "kind": {
+                  "const": "recovery"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "recoveryEnvironment"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "recoveryEnvironment"
+          ]
+        }
+      }
+    }
+  ]
+}

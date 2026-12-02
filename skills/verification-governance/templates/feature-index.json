@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "features": {
+    "PROD-03": "engineering/features/PROD-03-update-product/feature.json",
+    "AUTH-01": "engineering/features/AUTH-01-api-key-authentication/feature.json"
+  }
+}

@@ -468,3 +468,7 @@ Use [Invoke-QuintVerification.ps1](scripts/Invoke-QuintVerification.ps1) with an
 Select TLC for finite exploration and supported temporal properties. The TLC wrapper disables deadlock checking, so supply a separate reviewed assessment for governance. A TLC violation log retains the raw state sequence and the named property binding from the isolated invocation. For Apalache specify an explicit max-steps bound in the manifest. This profile blocks Apalache temporal checks. Custom backend override flags and configurations require a separately reviewed profile.
 
 Use model-mutation-testing for isolated campaigns and verification-governance to aggregate checker evidence with the applicable reviews.
+
+## Feature-scoped artifacts
+
+For feature-first projects, use the primary agent’s resolved feature context and the verification-governance `references/feature-context.md` contract. Keep outputs in the owning feature directory; keep the project root and coverage policy unchanged. Reference authoritative shared artifacts rather than copying them. Carry the resolved context, requirements view and all source dependency hashes in applicable evidence and handovers. Do not independently edit generated requirements or regenerate upstream artifacts without routing changes to their owner. Legacy projects without a feature index retain their existing paths.

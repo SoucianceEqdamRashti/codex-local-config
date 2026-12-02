@@ -10,6 +10,7 @@ $governance = "$PSScriptRoot/../../verification-governance/scripts"
 . "$PSScriptRoot/Combinations.ps1"
 
 function Read-DesignRecord([string]$Json,[string]$Kind) {
+    Assert-UniqueJsonKeys $Json
     if (-not (Test-Json -Json $Json -SchemaFile "$PSScriptRoot/../schemas/$Kind.schema.json")) { throw "Invalid $Kind" }
     ConvertFrom-Json -InputObject $Json -AsHashtable
 }
@@ -45,6 +46,7 @@ $policy = Read-Policy $ProjectRoot
 $required = @('coverage-policy.yaml',$p.requirementsPath) + $p.architecturePaths
 foreach ($model in $p.modelInputs) { $required += @($model.manifest,$model.verification,$model.mutation) + $model.dependencies }
 Assert-Hashes $p.inputs $ProjectRoot $required
+& "$governance/Test-FeatureContext.ps1" -ProjectRoot $ProjectRoot -RequirementsPath $p.requirementsPath -Inputs $p.inputs
 $requirementFile = Resolve-Artifact $ProjectRoot $p.requirementsPath
 $readiness = & "$PSScriptRoot/../../requirements-engineering/scripts/Test-Requirements.ps1" -Path $requirementFile -ProjectRoot $ProjectRoot -Illustrative:$p.illustrative
 if ($readiness.Readiness -cne 'ready') { throw 'Requirements are not ready' }

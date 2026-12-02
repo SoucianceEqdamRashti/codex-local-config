@@ -80,6 +80,7 @@ if ($model.language -cnotin $policy.formalModeling.supportedLanguages -or
 }
 
 $requirementsFile = Join-Path $root $model.requirementsArtifact
+& "$GovernanceRoot/scripts/Test-FeatureContext.ps1" -ProjectRoot $root -RequirementsPath $model.requirementsArtifact -Inputs $model.inputs
 $requirements = Get-Content -LiteralPath $requirementsFile -Raw | ConvertFrom-Json -AsHashtable
 if ($requirements.schemaVersion -ne 2 -or $requirements.readiness -cne 'ready' -or
     $requirements.illustrative -ne $model.illustrative) {

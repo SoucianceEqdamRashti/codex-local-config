@@ -1,5 +1,5 @@
 # Shared Codex configuration
-model_reasoning_effort = "low"
+model_reasoning_effort = "medium"
 approval_policy = "on-request"
 sandbox_mode = "workspace-write"
 
@@ -128,7 +128,7 @@ BROWSER_USE_CODEX_APP_BUILD_FLAVOR = "prod"
 BROWSER_USE_CODEX_APP_VERSION = "26.1120.50957"
 NODE_REPL_TRUSTED_SERVICES = '{"browser":"C:/playground/ffcg/github/codex-local-config/plugins/cache/openai-bundled/browser/26.1120.50957/scripts/browser-service.mjs","sky":"@oai/sky/service"}'
 SKY_CUA_NATIVE_PIPE = "1"
-SKY_CUA_NATIVE_PIPE_DIRECTORY = '\\.\pipe\codex-computer-use-1de7ad92-1fc0-4fbe-8578-bab4ecd2ae35'
+SKY_CUA_NATIVE_PIPE_DIRECTORY = '\\.\pipe\codex-computer-use-b92eaa97-4b18-4ffc-b87c-0c3318480d22'
 CODEX_CLI_PATH = 'C:\Program Files\WindowsApps\OpenAI.Codex_26.1120.6357.0_x64__2p2nqsd0c76g0\app\resources\codex.exe'
 NODE_REPL_UNTRUSTED_ENV_ALLOWLIST = "CODEX_WINDOWS_REGISTERED_CORE"
 NODE_REPL_LAZY_TRUSTED_WORKER = "0"
