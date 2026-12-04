@@ -28,6 +28,8 @@ Engineering standards:
 - Apply least privilege to GitHub workflow permissions.
 - Avoid unnecessary pipeline complexity.
 
+For branch releases, implement the preview deployment and CI run summary required by AGENTS.md. Keep the build isolated from deployment credentials, supply preview-specific configuration, serialize shared preview targets, and check the deployed revision before probing application behavior.
+
 Validation:
 - Validate YAML and pipeline structure.
 - Run available local validation tools.
