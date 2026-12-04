@@ -6,8 +6,7 @@ description: Use for vertical slice architecture, feature folders, task-based AP
 # Vertical Slice Architecture
 
 Decompose software around business capabilities, workflows, tasks, and explicit
-use cases. A vertical slice is a logical unit of change, not a mandatory folder
-layout, endpoint style, framework, or deployment. It may span UI, HTTP, workers,
+use cases. A vertical slice is a logical unit of change that can span entry points and processes. In .NET projects, follow the shared AGENTS.md folder conventions. It may span UI, HTTP, workers,
 persistence, and message consumers.
 
 ## Add Or Change A Feature
@@ -55,26 +54,24 @@ dependencies obscure the use case.
 ## Typical Structure
 
 ```text
-src/
-  features/
-    shipping/
-      dispatch/
-        Endpoint
-        Command
-        Handler
-      deliver/
-        Endpoint
-        Command
-        Handler
-      domain/
-        Shipment
-      data/
-        ShippingStore
+Application/
+  Shipping/
+    Dispatch/
+    Deliver/
+    Shared/
+  Shared/
+    Authentication/
+    Persistence/
+      Migrations/
+Application.Tests/
+  Shipping/
+    Dispatch/
+    Deliver/
+  Shared/
+    Persistence/
 ```
 
-File extensions, casing, and the name of the persistence type follow whatever
-the stack already uses. The shape is what matters, one folder per use case,
-with the domain and persistence the slices share sitting next to them.
+Place the implementation in the owning use case. Keep shared feature models near the slices and application DbContext types and migrations at the persistence boundary. Mirror populated source folders in the test project. Preserve public route and test identities while moving code in existing applications.
 
 One file containing a complete small slice is equally valid. Optimize for
 locality and discoverability, not file count.

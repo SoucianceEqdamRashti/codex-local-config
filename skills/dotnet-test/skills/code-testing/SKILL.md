@@ -20,11 +20,25 @@ The reliable implicit entry point for generating, repairing, and strengthening
 tests. It handles focused work directly and invokes the public `test-engineer`
 agent for broad or multi-stage requests.
 
+## Slice and observability tests
+
+Follow the mirrored .NET test layout in AGENTS.md. Keep stable native test identities when moving files used in verification plans. Assert business outcomes and selected structured fields rather than entire log messages. For durable correlation, observe the inbound trace, an actual persistence/rehydration boundary, and downstream activity across relevant retries or host restarts. Cover absent context and old durable data where applicable.
+
+## Deterministic .NET time tests
+
+Use the [application timing and test examples](references/deterministic-time.md) when covering retries, expiry, scheduling or cancellation. Identify the clock owner before choosing what to advance.
+
+## PostgreSQL integration fixtures
+
+For xUnit v3 PostgreSQL integration work, use the [shared container and isolated database pattern](references/postgresql-integration-fixtures.md). Preserve real schema upgrades, per-case queues and concurrency schedules. Measure lifecycle costs and native runner behavior when changing an established fixture.
+
 ## Approved model-based obligations
 
-When consuming a structured .NET test-design handover, use [INTEGRATION.md](INTEGRATION.md) for obligation mapping, RED/GREEN evidence, property verification, trace replay and implementation mutation gates. Preserve the approved project coverage policy and use verification-governance for the final evidence envelope.
+Read the feature's requirements.md and shared pr-review.md. Freeze exact test and obligation mappings for applicable local and inherited cases before observing outcomes. Use the existing tool for a necessary native interpretation or explicitly justified traceability adapter. Keep scope-specific review and results in the shared Markdown. See [model-based testing](INTEGRATION.md) and [implementation mutation](references/implementation-mutation.md).
 
-Keep native Stryker as the primary mutation engine. Use targeted native recovery for eligible skips before collecting exceptional literal evidence. See [mutation verification](references/implementation-mutation.md) for identity, execution provenance and row attribution.
+## Stryker concurrency
+
+Use the [Stryker concurrency benchmark](references/mutation-concurrency-benchmark.md) when choosing worker counts or overlapping campaigns. Budget total workers across campaigns and compare completed native results under equivalent conditions.
 
 ## Non-negotiable execution contract
 

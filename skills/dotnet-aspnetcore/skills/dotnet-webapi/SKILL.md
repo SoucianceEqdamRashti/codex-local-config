@@ -37,6 +37,10 @@ Do not use this skill for:
 - gRPC services;
 - SignalR hubs or real-time messaging flows.
 
+## Operational correlation
+
+Use the ASP.NET Core request Activity for W3C context and ActivitySource for downstream work. Log safe business and operation IDs with structured templates. Persist a bounded projection of the native context with transactional work that crosses a durable boundary and restore it for each attempt. Keep ambient context available to outbound transports, give each attempt its own span, and handle older records without trace metadata. Exclude credentials, raw headers, baggage, payloads and transport exception details from business logs. Confirm correlation at the actual request and downstream boundaries.
+
 ## Inputs / prerequisites
 
 Before applying this skill, gather the project context needed to match the

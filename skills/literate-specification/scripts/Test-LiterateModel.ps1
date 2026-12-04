@@ -80,14 +80,35 @@ if ($model.language -cnotin $policy.formalModeling.supportedLanguages -or
 }
 
 $requirementsFile = Join-Path $root $model.requirementsArtifact
-& "$GovernanceRoot/scripts/Test-FeatureContext.ps1" -ProjectRoot $root -RequirementsPath $model.requirementsArtifact -Inputs $model.inputs
-$requirements = Get-Content -LiteralPath $requirementsFile -Raw | ConvertFrom-Json -AsHashtable
-if ($requirements.schemaVersion -ne 2 -or $requirements.readiness -cne 'ready' -or
-    $requirements.illustrative -ne $model.illustrative) {
-    throw 'Model requires a ready v2 requirements artifact with matching illustrative status.'
+if ([IO.Path]::GetExtension($requirementsFile) -ceq '.md') {
+    $text = Get-Content -LiteralPath $requirementsFile -Raw
+    if ($text -cnotmatch '(?m)^Readiness(?: recorded at migration)?: ready\.\r?$') {
+        throw 'Model requires a ready Markdown requirements document.'
+    }
+    $requirements = @{ requirements = @(
+        foreach ($section in [regex]::Matches($text, '(?ms)^## ([A-Z][A-Z0-9-]+)\r?$\n(.*?)(?=^## |\z)')) {
+            $body = $section.Groups[2].Value
+            $applicability = [regex]::Match($body, '(?m)^\*\*Formal applicability\*\* ([a-z-]+)\.')
+            $properties = @(
+                foreach ($entry in [regex]::Matches($body, '(?m)^- \*\*([A-Z][A-Z0-9-]+)\*\* \((safety|liveness|deadlock)\) ')) {
+                    @{ id = $entry.Groups[1].Value; classification = $entry.Groups[2].Value }
+                }
+            )
+            @{ id = $section.Groups[1].Value; formalVerification = @{
+                applicability = $applicability.Groups[1].Value; propertyIntent = $properties
+            } }
+        }
+    ) }
+} else {
+    & "$GovernanceRoot/scripts/Test-FeatureContext.ps1" -ProjectRoot $root -RequirementsPath $model.requirementsArtifact -Inputs $model.inputs
+    $requirements = Get-Content -LiteralPath $requirementsFile -Raw | ConvertFrom-Json -AsHashtable
+    if ($requirements.schemaVersion -ne 2 -or $requirements.readiness -cne 'ready' -or
+        $requirements.illustrative -ne $model.illustrative) {
+        throw 'Model requires a ready v2 requirements artifact with matching illustrative status.'
+    }
+    $requirementsArgs = @{ Path=$requirementsFile; ProjectRoot=$root; Illustrative=$model.illustrative; RequireApprovedPolicy=$RequireEvidence.IsPresent }
+    $null = & "$RequirementsRoot/scripts/Test-Requirements.ps1" @requirementsArgs
 }
-$requirementsArgs = @{ Path=$requirementsFile; ProjectRoot=$root; Illustrative=$model.illustrative; RequireApprovedPolicy=$RequireEvidence.IsPresent }
-$null = & "$RequirementsRoot/scripts/Test-Requirements.ps1" @requirementsArgs
 
 $selected = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
 $intent = [System.Collections.Generic.Dictionary[string, object]]::new([StringComparer]::Ordinal)

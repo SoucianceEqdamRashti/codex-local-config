@@ -1,16 +1,69 @@
 ---
 name: pr-review
-description: Generate or refresh a feature-root pr-review.md and suggested pull request description from current authoritative feature evidence and the actual source diff. Use for feature closeout or when asked to prepare an evidence-based PR review.
+description: Maintain the shared pr-review.md and derive a concise pr-summary.md from current verification and review.
 ---
 
 # PR review
 
-The primary agent writes `pr-review.md` at the resolved feature root using the [review template](templates/pr-review.md). Aim for a 5–10 minute read. Summarize decisions and residual risk first, and link to supporting detail.
+The primary assigns sections and integrates reviewers' findings in pr-review.md. Resolve authoritative requirements.md, approved policy, scope, risk and inherited dependencies. Freeze exact native checks before execution. Reviewers contribute architecture decisions, design and critical behavior, native outcomes, limitations and acceptance findings through this document.
 
-1. Resolve the project and feature roots, requirements and their owners, current source diff, approved policy, and latest official acceptance. Identify the base revision, exact source snapshot for uncommitted changes, policy version and hash, and evidence freshness. Use current verified evidence where its inputs and scope still match.
-2. Read the authoritative requirements, acceptance criteria, architecture and changed files, formal model and verification, test design, execution, security findings, mutation ledger, and scoped closeout decisions. Reconcile conflicting results explicitly. Label earlier evidence by its scope or revision. Preserve unresolved, failed, excluded and pending results.
-3. Place a compact verification dashboard immediately after the executive summary. Use authoritative outcomes and elapsed times, with the measurement boundary where it matters. Distinguish design from execution, tests from cases, and recorded executions from reused evidence. Keep official and conditional mutation results separate, and identify the approval and admission conditions behind any projection.
-4. Describe each surviving or unresolved mutation with enough source, transformation and behavioral detail to guide review. Keep full fragments collapsible. Explicitly label mutation realism, underlying risk relevance, confirmed production defect status and recommended reviewer action. Summarize reviewed exclusions separately. Trace the supported history of corrections across historical and current artifacts, separating application defects, test deficiencies and tooling limitations.
-5. Give every independent acceptance gate its own row. Explain any difference between feature lifecycle metadata and scoped verification acceptance. Keep dependency, system release and human PR approval separate. Validate every relative Markdown link and reported metric. Retain the failed, missed and unresolved section even when empty. Draft a concise suggested PR description that links to `pr-review.md`.
+## Mutation verification
 
-The review is derived from existing specialist outputs. Requirements, evidence, and official acceptance remain under their authoritative owners.
+Include this table in every feature review, using the owning feature’s evidence when a campaign is shared. Use pending, blocked or inapplicable with a reason when no result exists. Preserve historical results under their original scope and policy.
+
+| Scope | Required threshold | Actual score | Killed | Survived | Uncovered | Timed out | Critical results | Acceptance |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
+
+For every reported survivor, record file, line and mutation ID, original and mutated behavior, the best-supported explanation, business and technical significance, and a prioritized recommendation. Classify it as a genuine test weakness, potential equivalence, unspecified behavior, tooling limitation or unresolved. Label hypotheses as such. Explicitly choose whether to strengthen a test, clarify a requirement, investigate tooling or retain the survivor. Use the native report and exact critical attribution, and avoid test assertions aimed only at the score. Apply the shared troubleshooting limits and skip low-value investigations when the acceptance criteria are met.
+
+Prefer a validated test-host cache boundary for EF model mutations. Use fresh workers for the exceptional lifecycle cases described in the testing skill.
+
+## PR summary template
+
+Use these seven headings in this order for every feature, independent of language, technology or repository. Keep one `pr-summary.md` in the authoritative feature directory. The primary integrates specialist findings, updates the summary in place and checks the links. The shared `pr-review.md` retains detailed evidence, history and rationale.
+
+```markdown
+# <Feature> PR summary
+
+[Requirements](requirements.md) · [Shared review](pr-review.md)
+
+## Requirements
+
+<Original business outcome and the acceptance criteria a reviewer needs.>
+
+## Implementation
+
+<Delivered behavior, consequential design decisions and relevant integrations.>
+
+## Verification results
+
+| Verification technique | Executed scope/count | Result | Status |
+| --- | --- | --- | --- |
+| <Technique actually executed> | <Verified scope or count> | <Observed result and evidence link> | <Passed, Failed, Reused — passed, Reused — failed, or Evidence unavailable> |
+
+## Mutation results
+
+| Scope | Required threshold | Actual score | Killed | Survived | Uncovered | Timed out | Critical mutation detection |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| <Applicable executed campaign or attributed subset> | <Approved threshold and scope> | <Observed score> | <Count> | <Count> | <Count> | <Count> | <Required behavior, outcome and evidence> |
+
+## Surviving mutations
+
+| File and line | Mutation ID | Original code | Mutated code | Likely reason for survival | Priority | Recommendation |
+| --- | --- | --- | --- | --- | --- | --- |
+| <Location in the measured source> | <Native ID> | <Relevant expression> | <Exact replacement> | <Confirmed finding or hypothesis> | <Engineering priority> | <Investigate, test, simplify or retain, with rationale> |
+
+## Outstanding limitations and risks
+
+<Only unresolved items, practical consequences and any pending or unavailable verification.>
+
+## Acceptance decision
+
+<Passed, failed, pending or inapplicable gates. State local acceptance and outstanding external dependencies explicitly.>
+```
+
+Include the applicable techniques that actually ran, for example formal verification, formal mutation, unit, integration, property-based, combinatorial, concurrency, security and implementation mutation. Mark reused results, with the original scope or revision when it matters. Record pending or unexecuted work in limitations or acceptance. Mark executed work whose evidence is unavailable without inventing a verdict. Identify overlapping test counts and shared campaigns. Use exact native evidence or the owning feature's linked result.
+
+Keep the mutation and survivor headings when there was no applicable campaign or no survivor. State why, or point to the owning feature's shared results. For an attributed subset, identify the aggregate gate and distinguish subset findings from the campaign score and acceptance. Use an em dash where a count is inapplicable or unavailable and explain the gap. Keep each applicable survivor's original and mutated code concise. Distinguish evidence from hypotheses and recommend an action based on engineering impact.
+
+Write for a pull request reviewer. Present the final applicable implementation and verification. Include an earlier decision only when it still governs acceptance. Omit routine troubleshooting, tooling development and archive administration. Preserve historical dispositions in the review. Never claim an unexecuted verification passed.

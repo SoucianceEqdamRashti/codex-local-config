@@ -66,16 +66,19 @@ try {
     $auth = @{featureId='AUTH-01';name='Authentication fixture';dependencies=@();status='implemented';sharedRequirements=@();sharedArtifacts=@();requirements='requirements.json'}
     $consumer = @{featureId='ORDER-01';name='Order fixture';dependencies=@('AUTH-01');status='in-progress';sharedRequirements=@();sharedArtifacts=@();requirements='requirements.json';architecture='architecture.md'}
     $scope = @{requirementId='AUTH-01-OPERATION';scope='owner';rationale='Shared maintenance evidence belongs to the owner.'}
-    $auth.requirementScopes = @($scope)
+    $systemScope = @{requirementId='AUTH-01-TRACE';scope='system';rationale='Hosted retention belongs to system release.'}
+    $auth.requirementScopes = @($scope,$systemScope)
     $consumer.inheritedRequirementScopes = @(
-        @{requirementId='AUTH-01-DECISION';scope='consumer';rationale='The consumer verifies its middleware boundary.'}, $scope
+        @{requirementId='AUTH-01-DECISION';scope='consumer';rationale='The consumer verifies its middleware boundary.'}, $scope, $systemScope
     )
     Write-Record "$authDir/feature.json" $auth
     Write-Record "$consumerDir/feature.json" $consumer
     [IO.File]::WriteAllText((Join-Path $root "$consumerDir/architecture.md"), "# Fixture architecture`n")
     $security = New-Requirement 'AUTH-01-DECISION' 'a request lacks credentials' 'reject the request'
     $security.risk = @{level='critical';rationale='Controls credentials'}
-    Write-Record "$authDir/requirements.json" (New-Requirements @($security,(New-Requirement 'AUTH-01-OPERATION' 'a maintenance check runs' 'report its result')))
+    Write-Record "$authDir/requirements.json" (New-Requirements @($security,
+        (New-Requirement 'AUTH-01-OPERATION' 'a maintenance check runs' 'report its result'),
+        (New-Requirement 'AUTH-01-TRACE' 'the deployment emits a trace' 'retain the trace')))
     Write-Record "$consumerDir/requirements.json" (New-Requirements @(New-Requirement 'ORDER-01-QUERY' 'a request is authorized' 'return the order'))
 
     Confirm-Case 'Approved and compatible fixture passes readiness' {
@@ -94,7 +97,7 @@ try {
     Confirm-Case 'Effective requirements and pinned feature context validate' {
         & "$scripts/Test-FeatureContext.ps1" -ProjectRoot $root -RequirementsPath $view -Inputs $contextInputs
         $result = & $requirementsValidator -ProjectRoot $root -Path (Join-Path $root $view) -RequireApprovedPolicy
-        if ($result.Requirements -ne 3) { throw 'Missing effective requirements' }
+        if ($result.Requirements -ne 4) { throw 'Missing effective requirements' }
         $result | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $root 'requirements-validation.log') -Encoding utf8
     }
 
@@ -112,10 +115,139 @@ try {
     )
     Write-Record $evidencePath $evidence
     $acceptanceInput = @{'AUTH-01-DECISION'=$evidencePath;'ORDER-01-QUERY'=$evidencePath}
-    Confirm-Case 'Local scope passes while owner and release scopes remain pending' {
+    Confirm-Case 'Local scope passes while owner, system and release scopes remain pending' {
         $result = & "$scripts/Measure-ScopedAcceptance.ps1" -ProjectRoot $root -RequirementsPath $view -ContextInputs $contextInputs -EvidenceByRequirement $acceptanceInput
-        if ($result.featureRequirementsAcceptance -ne 'passed' -or $result.dependencyRequirementsAcceptance -ne 'pending' -or $result.releaseRequirementsAcceptance -ne 'pending') {
+        if ($result.featureRequirementsAcceptance -ne 'passed' -or $result.dependencyRequirementsAcceptance -ne 'pending' -or
+            'systemRequirementsAcceptance' -cnotin $result.PSObject.Properties.Name -or
+            $result.systemRequirementsAcceptance -ne 'pending' -or $result.releaseRequirementsAcceptance -ne 'pending') {
             throw ('Unexpected acceptance ' + ($result | ConvertTo-Json -Depth 10))
+        }
+    }
+
+    $definition = Get-Content -LiteralPath (Join-Path $root $view) -Raw | ConvertFrom-Json -AsHashtable
+    $designPlan = 'obligation-plan.json'
+    $mappingPath = 'obligation-map.json'
+    $designInputs = $contextInputs
+    $targets = foreach ($requirement in $definition.requirements) {
+        @{id=$requirement.id; kind='requirement'; requirements=@($requirement.id); source=$view}
+        @{id=$requirement.acceptanceCriteria[0].id; kind='acceptance'; requirements=@($requirement.id); source=$view}
+    }
+    $designCases = foreach ($requirement in $definition.requirements) {
+        @{kind='deterministic-case'; record=@{
+            schemaVersion=1; id="TEST-$($requirement.id)"; requirements=@($requirement.id)
+            targets=@($requirement.id,$requirement.acceptanceCriteria[0].id); risk=$requirement.risk.level
+            rationale='Fixture response'; arrange=@('Configure the fixture.'); act=@('Observe its execution.')
+            assert=@('Compare observed and required results.'); oracleSource=$view
+        }}
+    }
+    $mutation = (Read-Fixture "$SkillsRoot/model-based-test-design/templates/mutation-obligation.json")
+    $mutation.id = 'MUT-ORDER-01-QUERY'
+    $mutation.requirements = $mutation.targets = @('ORDER-01-QUERY')
+    $mutation.detectionObligations = @('TEST-ORDER-01-QUERY')
+    $mutation.mutation = 'Replace the authorized response'
+    $designCases += @{kind='mutation-obligation';record=$mutation}
+    $plan = @{
+        schemaVersion=1; illustrative=$false; requirementsPath=$view; architecturePaths=@("$consumerDir/architecture.md")
+        inputs=$designInputs; modelInputs=@(); targets=@($targets); domains=@(); obligations=@($designCases)
+        emptyMetrics=@{
+            invariantObligationCoverage='Fixture has no formal invariants.'
+            identifiedBoundaryCoverage='Fixture has no boundary target.'
+            requiredTransitionCoverage='Fixture has no state transition.'
+            feasibleCombinatorialCoverage='Fixture has no factor domain.'
+            counterexampleCoverage='Fixture has no counterexample.'
+        }
+        improvementIteration=0
+    }
+    Write-Record $designPlan $plan
+    $localRows = foreach ($id in 'AUTH-01-DECISION','ORDER-01-QUERY') {
+        @{id="TEST-$id"; requirementIds=@($id); invariantIds=@(); className='WorkflowFixture'; method=$id.Replace('-','_')}
+    }
+    $map = @{schemaVersion=1; fixture=$false; obligations=@($localRows)}
+    Write-Record $mappingPath $map
+    $mappingScript = "$SkillsRoot/dotnet-test/skills/code-testing/scripts/Test-ObligationMapping.ps1"
+    $mappingArguments = @{ProjectRoot=$root;Plan=$designPlan;Mapping=$mappingPath}
+    $inventory = & $mappingScript @mappingArguments
+    Confirm-Case 'Mixed scopes retain distinct populations and inherited consumer traceability' {
+        if ($inventory.RequiredIds.Count -ne 2 -or $inventory.RequiredIdsByScope.owner -cnotcontains 'TEST-AUTH-01-OPERATION' -or
+            $inventory.RequiredIdsByScope.system -cnotcontains 'TEST-AUTH-01-TRACE') { throw 'Incorrect scoped population' }
+        if (($inventory.Obligations | Where-Object id -CEQ 'TEST-AUTH-01-DECISION').requirements.classification -cne 'inherited-consumer' -or
+            ($inventory.Obligations | Where-Object id -CEQ 'TEST-ORDER-01-QUERY').requirements.classification -cne 'feature-local') {
+            throw 'Lost requirement ownership traceability'
+        }
+    }
+    try {
+        $map.obligations = @($localRows[0])
+        Write-Record $mappingPath $map
+        Confirm-Case 'Absent consumer mapping remains an error' { & $mappingScript @mappingArguments } 'Missing executable obligations: TEST-ORDER-01-QUERY'
+        $map.obligations = @($localRows) + @(@{id='TEST-AUTH-01-TRACE';requirementIds=@('AUTH-01-TRACE');invariantIds=@();className='WorkflowFixture';method='ScopeOverride'})
+        Write-Record $mappingPath $map
+        Confirm-Case 'Local mapping cannot reclassify system execution' { & $mappingScript @mappingArguments } 'Non-consumer obligation cannot be claimed'
+    } finally {
+        $map.obligations = @($localRows)
+        Write-Record $mappingPath $map
+    }
+    $scopeResolver = "$scripts/Resolve-ObligationScopes.ps1"
+    Confirm-Case 'Unknown requirement ownership fails closed' {
+        & $scopeResolver -ProjectRoot $root -RequirementsPath $view -Inputs $contextInputs -Obligations @(@{id='UNKNOWN';requirementIds=@('INVALID-REQ')})
+    } 'Unknown requirement owner'
+    Confirm-Case 'Conflicting scopes require separate obligations' {
+        & $scopeResolver -ProjectRoot $root -RequirementsPath $view -Inputs $contextInputs -Obligations @(
+            @{id='MIXED';requirementIds=@('AUTH-01-OPERATION','AUTH-01-TRACE')}
+        )
+    } 'Conflicting acceptance scopes'
+    Confirm-Case 'Cannot drop feature context by selecting the authoritative local file' {
+        & $scopeResolver -ProjectRoot $root -RequirementsPath "$consumerDir/requirements.json" -Inputs @{} -Obligations @(
+            @{id='BYPASS';requirementIds=@('ORDER-01-QUERY')}
+        )
+    } 'must use its authoritative resolved requirements'
+    Confirm-Case 'An indexed feature plan cannot use a contextless copy of requirements' {
+        & $scopeResolver -ProjectRoot $root -PlanPath "$consumerDir/copied-plan.json" -RequirementsPath 'requirements.json' -Inputs @{} -Obligations @(
+            @{id='BYPASS';requirementIds=@('ORDER-01-QUERY')}
+        )
+    } 'must use its authoritative resolved requirements'
+    $currentInputs = Get-Hashes (@($inventory.Inputs.Keys) + @('requirements-validation.log'))
+    function Save-ScopedEvidence($path,$scope,$authority,[string[]]$ids) {
+        $record = $evidence.Clone()
+        $record.inputs = $currentInputs.Clone()
+        if ($scope -cne 'consumer') { $record.inputs.Remove($mappingPath) }
+        $record.responsibility = @{scope=$scope;featureId=$authority}
+        $record.gates = @(foreach ($id in $ids) { @{id=$id;status='passed';reason='Executed fixture verification'} })
+        Write-Record $path $record
+    }
+    Save-ScopedEvidence 'consumer-evidence.json' 'consumer' 'ORDER-01' @('TEST-AUTH-01-DECISION','TEST-ORDER-01-QUERY','TEST-AUTH-01-TRACE')
+    Save-ScopedEvidence 'owner-evidence.json' 'owner' 'AUTH-01' @('AUTH-01-OPERATION','TEST-AUTH-01-OPERATION')
+    Save-ScopedEvidence 'system-evidence.json' 'system' 'ORDER-01' @('AUTH-01-TRACE','TEST-AUTH-01-TRACE')
+    $scopedArguments = @{
+        ProjectRoot=$root;RequirementsPath=$view;ContextInputs=$contextInputs;EvidenceByRequirement=$acceptanceInput.Clone()
+        ObligationPlan=$designPlan;ObligationMapping=$mappingPath;EvidenceByObligation=@{
+            'TEST-AUTH-01-DECISION'='consumer-evidence.json';'TEST-ORDER-01-QUERY'='consumer-evidence.json'
+        }
+    }
+    Confirm-Case 'Consumer execution can reach 100 percent while missing owner and system execution keep release pending' {
+        $result = & "$scripts/Measure-ScopedAcceptance.ps1" @scopedArguments
+        $coverage = $result.executedObligationCoverageByScope
+        if ($coverage.consumer.percent -ne 100 -or $coverage.owner.required -ne 1 -or
+            $coverage.system.required -ne 1 -or $coverage.owner.percent -ne 0 -or $coverage.system.percent -ne 0 -or
+            $result.featureAcceptance -ne 'passed' -or $result.ownerAcceptance -ne 'pending' -or
+            $result.systemAcceptance -ne 'pending' -or $result.releaseAcceptance -ne 'pending') {
+            throw 'Missing owner or system execution did not gate release independently'
+        }
+    }
+    $scopedArguments.EvidenceByRequirement['AUTH-01-OPERATION'] = 'owner-evidence.json'
+    $scopedArguments.EvidenceByRequirement['AUTH-01-TRACE'] = 'system-evidence.json'
+    $scopedArguments.EvidenceByObligation['TEST-AUTH-01-OPERATION'] = 'owner-evidence.json'
+    $scopedArguments.EvidenceByObligation['TEST-AUTH-01-TRACE'] = 'consumer-evidence.json'
+    Confirm-Case 'Consumer execution cannot satisfy a system obligation with the same gate ID' {
+        $result = & "$scripts/Measure-ScopedAcceptance.ps1" @scopedArguments
+        if ($result.ownerAcceptance -ne 'passed' -or $result.systemAcceptance -ne 'blocked' -or $result.releaseAcceptance -ne 'blocked') {
+            throw 'Incompatible responsibility was admitted'
+        }
+    }
+    $scopedArguments.EvidenceByObligation['TEST-AUTH-01-TRACE'] = 'system-evidence.json'
+    Confirm-Case 'Release requires every mandatory scope at full coverage' {
+        $result = & "$scripts/Measure-ScopedAcceptance.ps1" @scopedArguments
+        if ($result.releaseAcceptance -ne 'passed' -or $result.systemAcceptance -ne 'passed' -or $result.ownerAcceptance -ne 'passed') {
+            throw 'Complete current scoped evidence failed release composition'
         }
     }
 
@@ -179,7 +311,7 @@ try {
         & "$scripts/Test-EvidenceReuse.ps1" @reuse
     } 'Stale artifact: requirements-validation.log'
 
-    $consumer.inheritedRequirementScopes = @($scope)
+    $consumer.inheritedRequirementScopes = @($scope,$systemScope)
     Write-Record "$consumerDir/feature.json" $consumer
     Confirm-Case 'Cannot omit an inherited mandatory security requirement' { Resolve-Context } 'AUTH-01-DECISION'
 

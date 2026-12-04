@@ -1,16 +1,17 @@
 ---
 name: verification-governance
-description: Validate project coverage policy, artifact hashes, verification evidence and specialist handovers for risk-based formal verification and model-based testing.
+description: Freeze and check native local verification evidence against the approved project policy and reviewed feature obligations.
 ---
+
 # Verification governance
-Use the project-root coverage-policy.yaml. For new projects propose the template for approval; never approve on behalf of the user. Apply only relevant gates. Read [contracts](references/contracts.md) before producing or consuming evidence. Run the scripts against the actual project root; pass required dependencies from the phase contract. Missing tools or evidence are not success. Validate specialist results independently; these scripts validate structure, freshness and basic gate consistency, not semantic correctness or completeness. Preserve requirements validator compatibility through the top-level inputs map. Do not silently change thresholds or hashes to make gates pass.
 
-Run `Test-WorkflowReadiness.ps1` once for applicable phases. Share its root-cause findings with specialists. Use `Convert-CoveragePolicy.ps1` to prepare a pending v2 candidate from v1. Keep schema, exact input hashes and consumer usability separate from approval. Use `Test-AgentHandover.ps1 -StructureOnly` for preflight artifact checks. See [verification snapshots](references/verification-snapshots.md) for execution isolation and artifact lifecycle.
+Resolve the Git project root and approved coverage-policy.yaml. The feature's requirements.md owns requirements, pr-review.md owns the frozen execution plan and findings, and pr-summary.md records the decision. Review applicability, risk, exact required cases and critical evidence before collecting outcomes. Named critical behavior, formal obligations and local, owner and system acceptance remain distinct.
 
-See the [migration guide](references/migrate-existing-workflow.md) for contract compatibility and the [integration fixture](references/workflow-integration.md) for tested acceptance and evidence reuse boundaries.
+Use the existing public tools:
 
-Use the [canonical path and diagnostic contract](references/diagnostics-and-artifact-identity.md) for machine-readable failures and serialized artifact references.
+- **Run** — tools/verify_run.py FROZEN_ROOT OUTPUT [GATE ...] --seconds SECONDS. Stage a disposable source copy with the feature requirements.md and pr-review.md at its root. Keep output outside the frozen copy under a short ignored TestResults/v path. The frozen review contains the five-column verification plan. Run invokes the declared stock commands and seals the native output.
+- **Check** — tools/verify_check.py FROZEN_ROOT OUTPUT [GATE ...]. Check revisits the exact inputs, sealed native output, threshold, scope and declared cases. Keep the opaque receipts with the native output. Use the supported exact tool paths bound by the commands.
 
-## Feature-scoped artifacts
+Review the assigned risk threshold against the root policy before freezing the plan. Check interprets native TRX, Stryker JSON and supported TLC cases. Review other applicable formal temporal outcomes, design, trace replay, security and external obligations using the existing native tools and specialist review. Keep approved formal source, required checker configuration and standalone advanced tooling where applicable. A missing run or review stays pending or blocked under the policy.
 
-For feature-first projects, use the primary agent’s resolved feature context and the verification-governance `references/feature-context.md` contract. Keep outputs in the owning feature directory; keep the project root and coverage policy unchanged. Reference authoritative shared artifacts rather than copying them. Carry the resolved context, requirements view and all source dependency hashes in applicable evidence and handovers. Do not independently edit generated requirements or regenerate upstream artifacts without routing changes to their owner. Legacy projects without a feature index retain their existing paths.
+Share one incident clock across agents and retries. Run supports --begin-incident and --incident for the ten-minute or two-attempt boundary. Third-party implementation investigations require explicit approval.

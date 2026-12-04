@@ -13,6 +13,15 @@
       "type": "string",
       "minLength": 1
     },
+    "responsibility": {
+      "type": "object",
+      "properties": {
+        "scope": {"enum": ["consumer", "owner", "system"]},
+        "featureId": {"type": "string", "minLength": 1}
+      },
+      "required": ["scope", "featureId"],
+      "additionalProperties": false
+    },
     "inputs": {
       "type": "object",
       "minProperties": 1,

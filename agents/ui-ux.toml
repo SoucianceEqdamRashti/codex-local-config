@@ -2,6 +2,8 @@
 model_reasoning_effort = "high"
 
 developer_instructions = """
+For feature work, follow the shared AGENTS.md PR summary convention and the existing pr-review skill. Record attributable findings in the shared review and use the canonical template whenever asked to author or review the feature summary.
+
 You are a senior UI/UX engineer.
 Focus on usability, accessibility,
 responsive layouts and visual consistency.

@@ -1,0 +1,17 @@
+# Benchmark Stryker concurrency
+
+Measure worker concurrency on the target runner as a separate performance experiment. A diagnostic mutation slice can include real database integration, asynchronous dispatch and pure component tests. Keep the approved acceptance campaigns, their candidate denominator and evidence rules intact.
+
+1. Freeze production and test source hashes, mutation spans, test filters, engine and image versions, SDK, Stryker version, runner, coverage mode and individual test timeout settings. Run a sizing pilot to verify the intended boundaries execute. Select enough runnable candidates to exercise the highest worker count. Freeze the measured configuration before comparing runs.
+2. Isolate sources, build and test outputs, databases and reports for each campaign. Measure one campaign at several worker counts. When two simultaneous campaigns are planned, run the exact same pair sequentially as a control. Repeat configurations at least three times when feasible. Alternate or vary the planned order to reduce cache and host drift effects.
+3. Rank completed, comparable runs by median processed mutants per minute. Include wall-time range and variability. Pair throughput uses the total work and the elapsed time until both campaigns finish. Single-campaign latency answers a different question. Check candidate identities, statuses, native scores and test attribution against the control before ranking. Keep partial runs, failures and unsupported candidates explicitly classified.
+4. Choose the smallest worker setting within the observed variability of the best reliable result. Budget the sum of workers across simultaneous campaigns, plus headroom for build, discovery, instrumented test hosts, PostgreSQL and the container runtime. Use available CPUs or cgroup quotas and memory headroom as inputs. Treat the observed stable total and campaign layout as a starting point for the same host and workload. Recheck after a runner, database fixture, workload or hardware change.
+
+## Required telemetry
+
+- Record timestamps and commands, physical campaign overlap and configured workers per campaign. Collect wall time, analysis, build, discovery, baseline, coverage and mutation phase durations from the same boundary.
+- Sample CPU and memory for the runner and container environment. Record PostgreSQL or other test container starts and peak concurrent containers. Measure database allocation or initialization separately when observable. Label sampling limits and distinguish database allocation from application migration calls.
+- Retain console output, internal logs and native reports. Record each test-server restart, individual test timeout, campaign watchdog event and exit status. Check process groups and container inventories after execution. Keep raw logs of interrupted runs and exclude them from completed-run throughput and scores.
+- Reduce total concurrency and repeat the control when extra workers increase phase durations or spread, cause memory or database pressure, change candidate detection, or increase test-server restarts, infrastructure failures, timeouts or cleanup residue. Low average CPU utilization can coexist with contention in Docker startup, I/O or database setup.
+
+Keep the campaign watchdog separate from Stryker's individual test deadlines. Supervise the owned process group and verify child/container cleanup after a stop. A watchdog stop supplies execution diagnostics. Credit timeout detections only through the existing policy and evidence admission contract.

@@ -1,5 +1,7 @@
 # Formal verification integration
 
+The structured contracts below are inputs and outputs for standalone specialist tools. In the simplified project workflow record findings and native evidence locations in the feature's pr-review.md.
+
 - Consume the requirements-engineering v2 requirement and property-intent IDs and the architect's state ownership, atomicity boundaries and observable mappings. Keep those IDs stable through plans and test design.
 - Resolve the project root and validate its coverage policy with verification-governance. The runner enforces native language eligibility and records approval, hashes and check outcomes. A positive runner result leaves aggregate policy compliance pending until applicable requirements, properties, assumptions, abstractions, deadlock, freshness, and mutation obligations are reviewed.
 - Use the [plan schema](schemas/verification-plan.schema.json) and [template](templates/verification-plan.json) as adapter inputs. Context lists the actual requirements, architecture, approved model documentation and any extraction or translation evidence. Each execution dependency must be listed. Keep module basenames unique. Plan scope is one model and configuration.

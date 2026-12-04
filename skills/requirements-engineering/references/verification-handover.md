@@ -18,7 +18,7 @@ Give each property intent a stable ID, natural-language statement, and classific
 
 ## Transfer through the primary
 
-Use the repository's handover envelope. Include producer, consumer, input revisions or hashes, proposed output locations, status, assumptions, limitations, blockers, and applicable gate evidence. Attach the approved requirements revision and applicable policy evidence. Refer to requirement, criterion, and property intent IDs instead of copying their normative text into downstream artifacts.
+Record readiness and the specialist assignment in the feature's pr-review.md. Include producer, consumer, input revisions or hashes, proposed output locations, status, assumptions, limitations, blockers, and applicable gate evidence. Attach the approved requirements revision and applicable policy evidence. Refer to requirement, criterion, and property intent IDs instead of copying their normative text into downstream artifacts.
 
 | Consumer | Send | Expected return to the primary |
 | --- | --- | --- |

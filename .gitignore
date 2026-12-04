@@ -454,3 +454,8 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+# Native local verification artifacts
+TestResults/
+[Ss]trykerOutput/
+__pycache__/

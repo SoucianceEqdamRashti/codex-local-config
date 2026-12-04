@@ -1,5 +1,7 @@
 # Integration
 
+The structured contracts below are inputs and outputs for standalone specialist tools. In the simplified project workflow record findings and native evidence locations in the feature's pr-review.md.
+
 ## Dependencies and ownership
 
 Use PowerShell 7.4+ with `powershell-yaml` 0.4.12 for governance. The extractor itself uses only PowerShell and .NET built-ins. The validator invokes the sibling `requirements-engineering` v2 validator and `verification-governance` policy, exact-byte hash, and evidence validators. Override skill roots with `-RequirementsRoot` and `-GovernanceRoot` if installed separately. Missing dependencies fail the applicable check. The project keeps approved requirements and architecture authoritative. The formal-modeler owns the specification, model manifest and model verification evidence. The primary coordinates handovers.

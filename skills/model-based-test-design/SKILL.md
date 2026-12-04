@@ -10,6 +10,20 @@ description: Derive traceable risk-based test obligations from requirements, for
 4. Run `scripts/Measure-TestDesign.ps1 -ProjectRoot $root -Plan $plan` under PowerShell 7.4+. Use `-SuggestRows` to seed exhaustive or constrained t-way obligations. Author the concrete stimuli and oracles before crediting those rows. Review gaps and repeat within the policy budget. Persist the report with design evidence.
 5. Hand the approved plan, mappings and report to the primary and dotnet-tester. The tester maps cases to executable tests and reports RED/GREEN evidence. The dotnet-coder implements the approved behavior. This skill produces design obligations and coverage, with implementation results recorded by their producers.
 
+## Integration test boundaries
+
+Estimate container lifecycle, database provisioning, migration and host startup separately from test execution when choosing boundaries or a mutation subset. Prefer a pure boundary for independent logic. Retain the real engine, application host or concurrent actors when the obligation depends on their behavior. A shared server with isolated per-case databases can preserve that boundary while reducing setup cost. Keep historical-schema, server-wide and multi-instance obligations explicit. Benchmark representative cases under equivalent runner and parallelism settings, and preserve the original obligations, assertions and thresholds.
+
+For initialization-sensitive obligations, identify the owner and lifetime of state, the first construction boundary, and the observable change a test must detect under a cold worker. Hand the exact executable cases and architectural rationale to the native mutation planner for independent classification. Budget additional startup and coverage collection for the selected candidates.
+
+## Temporal obligations
+
+Map each deadline, retry, polling interval and elapsed-time rule to its clock owner and observable outcomes just before and at the boundary. Include cancellation, late results and recovery where applicable. Specify an explicit readiness gate and independent real-time watchdog for fake-time schedules. Keep real database-clock and concurrency obligations when leases, claim fencing or durable timestamps depend on the database.
+
+## Required executable cases
+
+Carry each applicable obligation into the implementation handover with its requirement IDs and assigned verification scope. Freeze the required executable case inventory from the design, source declarations and runner identity rules before evaluating execution results. Give distinct stable selectors to parameterized rows and list every fact or theory case required for a combined obligation. Record applicability decisions with the authoritative scope, including obligations verified by an owner or a deployed system.
+
 ## Feature-scoped artifacts
 
-For feature-first projects, use the primary agent’s resolved feature context and the verification-governance `references/feature-context.md` contract. Keep outputs in the owning feature directory; keep the project root and coverage policy unchanged. Reference authoritative shared artifacts rather than copying them. Carry the resolved context, requirements view and all source dependency hashes in applicable evidence and handovers. Do not independently edit generated requirements or regenerate upstream artifacts without routing changes to their owner. Legacy projects without a feature index retain their existing paths.
+For feature-first projects, use the feature's requirements.md and the approved root coverage-policy.yaml. Record the assigned scope, decisions and relevant native evidence in pr-review.md. Follow direct links to authoritative inherited requirements. Keep required formal source and native configurations with their owning feature.

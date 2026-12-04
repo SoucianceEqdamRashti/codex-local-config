@@ -7,12 +7,14 @@ param(
 )
 $skills = "$PSScriptRoot/../../../.."
 . "$skills/verification-governance/scripts/Common.ps1"
+. "$PSScriptRoot/ObligationCaseInventory.ps1"
 $planPath = Resolve-Artifact $ProjectRoot $Plan
 $mappingPath = Resolve-Artifact $ProjectRoot $Mapping
 $design = & "$skills/model-based-test-design/scripts/Measure-TestDesign.ps1" -ProjectRoot $ProjectRoot -Plan $planPath
 $planData = Get-Content -LiteralPath $planPath -Raw | ConvertFrom-Json -AsHashtable
 if (-not $planData.illustrative -and $design.status -cne 'passed') { throw "Design is not passed: $($design.status)" }
 $json = Get-Content -LiteralPath $mappingPath -Raw
+Assert-UniqueJsonKeys $json
 if (-not (Test-Json -Json $json -SchemaFile "$PSScriptRoot/../schemas/obligation-map.schema.json")) { throw 'Invalid obligation mapping.' }
 $map = ConvertFrom-Json -InputObject $json -AsHashtable
 if ($map.fixture -ne $planData.illustrative) { throw 'Mapping and design provenance differ.' }
@@ -42,8 +44,23 @@ function Assert-ObligationIds($Actual,$Reference,[string]$Message) {
         }
     }
 }
+# The plan already pins required replay artifacts. A caller may supply additional
+# replay bundles, but cannot shrink the pinned executable inventory by omitting them.
+$pinnedReplays = foreach ($path in $planData.inputs.Keys | Where-Object { $_.EndsWith('.json', [StringComparison]::Ordinal) }) {
+    $candidate = Get-Content -LiteralPath (Resolve-Artifact $ProjectRoot $path) -Raw
+    if ($candidate -cnotmatch '"traceId"\s*:' -or $candidate -cnotmatch '"obligation"\s*:') { continue }
+    $bundle = ConvertFrom-Json -InputObject $candidate -AsHashtable
+    if ($bundle -is [System.Collections.IDictionary] -and $bundle.Contains('tracePath') -and
+        $bundle.Contains('obligation') -and $bundle.obligation.disposition -ceq 'replay') { $path }
+}
+$ReplayBundles = @(@($ReplayBundles) + @($pinnedReplays) | Sort-Object -Unique -CaseSensitive)
 foreach ($path in @($Plan,$Mapping) + $ReplayBundles) { Add-InputHash $path (Get-Hash $ProjectRoot $path) }
 foreach ($path in $planData.inputs.Keys) { Add-InputHash $path $planData.inputs[$path] }
+$caseInventory = Read-ObligationCaseInventory $map $ProjectRoot $Plan
+if ($caseInventory) {
+    Add-InputHash $map.caseInventory (Get-Hash $ProjectRoot $map.caseInventory)
+    foreach ($path in $caseInventory.inputs.Keys) { Add-InputHash $path $caseInventory.inputs[$path] }
+}
 $replays = [Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
 $sharedIds = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
 $pinnedIds = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
@@ -80,13 +97,29 @@ foreach ($id in $sharedIds) {
     if (-not $pinnedIds.Contains($id)) { throw "Replay obligation $id is not pinned by the test plan." }
 }
 
+$scopeInventory = & "$skills/verification-governance/scripts/Resolve-ObligationScopes.ps1" `
+    -ProjectRoot $ProjectRoot -RequirementsPath $planData.requirementsPath -Inputs $planData.inputs -PlanPath $Plan `
+    -Obligations @(
+        foreach ($id in $expected.Keys) {
+            @{id=$id; requirementIds=$expected[$id].requirementIds}
+        }
+    )
+$consumerIds = [Collections.Generic.HashSet[string]]::new(
+    [string[]]$scopeInventory.RequiredIdsByScope.consumer, [StringComparer]::Ordinal)
 $seen = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
 foreach ($row in $map.obligations) {
     if (-not $seen.Add($row.id) -or -not $expected.ContainsKey($row.id)) { throw "Unexpected or duplicate obligation mapping: $($row.id)" }
+    if (!$consumerIds.Contains($row.id)) { throw "Non-consumer obligation cannot be claimed by the local executable mapping: $($row.id)" }
     Assert-ObligationIds $row $expected[$row.id] "Inconsistent targets for obligation $($row.id)"
 }
-$missing = @($expected.Keys | Where-Object { -not $seen.Contains($_) })
+$missing = @($scopeInventory.RequiredIdsByScope.consumer | Where-Object { -not $seen.Contains($_) })
 if ($missing.Count) { throw "Missing executable obligations: $($missing -join ', ')" }
 Assert-Hashes $inputs $ProjectRoot @($Plan,$Mapping,'coverage-policy.yaml')
-[pscustomobject]@{ RequiredIds=@($expected.Keys | Sort-Object -CaseSensitive); Inputs=$inputs }
+[pscustomobject]@{
+    RequiredIds=$scopeInventory.RequiredIdsByScope.consumer
+    RequiredIdsByScope=$scopeInventory.RequiredIdsByScope
+    FeatureId=$scopeInventory.FeatureId
+    Obligations=$scopeInventory.Obligations
+    Inputs=$inputs
+}
 
