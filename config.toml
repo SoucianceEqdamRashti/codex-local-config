@@ -52,6 +52,10 @@ config_file = "agents/formal-modeler.toml"
 description = "Derives measurable test obligations from EARS requirements, formal models, invariants, execution traces and counterexamples. Designs combinatorial, property-based, concurrency and mutation testing strategies governed by the project coverage policy."
 config_file = "agents/test-design.toml"
 
+[agents.reviewer]
+description = "Reviews models, code, tests, infrastructure, and CI/CD for demonstrable value, proportionate complexity, and ease of maintenance."
+config_file = "agents/reviewer.toml"
+
 [tui]
 screen_reader_detection_done = true
 
