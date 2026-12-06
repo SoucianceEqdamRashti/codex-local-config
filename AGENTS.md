@@ -21,6 +21,24 @@ These are default engineering rules for all agents. Follow more specific reposit
 - Use injectable `TimeProvider` for application and business behavior that depends on time. Register `TimeProvider.System` at the composition root and use standard clock and timer APIs. Document exceptions for database-owned clocks, infrastructure timing and independent watchdogs.
 - Avoid speculative abstractions, premature optimization, and new dependencies without clear benefit. Verify package/API compatibility and consult official Microsoft Learn/.NET documentation for uncertain or version-specific behavior.
 
+## Local Docker on Windows
+
+Docker on this workstation runs in WSL 2 Ubuntu. From PowerShell, use `wsl.exe --distribution Ubuntu -- docker version` to start the distribution and check its engine. Run Docker commands inside WSL and use Linux paths for bind mounts. Resolve the current checkout's path inside WSL so the same instructions work across repositories. Keep the WSL shell open while a preview is running. When invoking a preview directly with `wsl.exe`, keep the Docker command in the foreground so WSL stays up. Verify the preview from Windows.
+
+## Architecture diagrams
+
+For repositories using LikeC4, use the checked-in model as the source of truth. Use the repository's model paths, workflow and pinned LikeC4 version. Treat diagram outputs that CI generates as generated files. When the workflow uses Docker, use the matching image for local validation and preview.
+
+Before finishing a code change, check whether it adds, removes or renames a project, project reference, database, queue, cache, external API, call between services, or deployable unit. If it does, update the model in the same pull request. Base every element and relationship on code or configuration you have read. If CI checks .NET project mappings, give each scanned project exactly one element with a repository-relative `csproj` metadata value and represent every scanned project reference. Fix architecture check failures. If there is no architecture impact, use “No architecture change” in the pull request description where the repository requires it.
+
+### Preview before pushing
+
+When changing a LikeC4 model, validate it with zero warnings and start a Docker preview bound to localhost. Use polling when the sources are on a Windows drive. Confirm the preview loads, share the URL and the views that changed, and wait for approval before pushing or updating a pull request. Revalidate requested changes and await approval again. If the matching image or Docker engine is unavailable, the preview fails, or the container name or port is in use, report the blocker and hold the push. Ask before stopping an existing process or container. Stop the preview after approval, then push the working branch.
+
+### Database schema documentation
+
+When a project uses SchemaSpy, generate the report in Docker from an empty disposable database built with the repository's migrations and the production database engine. Serve the static report on localhost and share the preview URL. If the repository publishes both architecture and schema documentation to one site, keep the schema under a distinct path. Keep the generator command, image versions and output paths with the project, and clean up the database containers and network after generation.
+
 ## Architecture: Feature-First and Pragmatic
 
 - Organize .NET application code by business capability and use case. Put each endpoint, contract, validation and implementation in its slice. Put reusable feature code in the capability’s `Shared/` folder and application-wide capabilities in `Shared/<Capability>/`. Keep DbContext types in dedicated persistence folders and migrations in `Migrations/` or `Shared/Persistence/Migrations/`. Keep slice-only code in its slice. Avoid catch-all implementation files, speculative abstractions and empty folders.
