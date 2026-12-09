@@ -1,6 +1,6 @@
 # Feature ownership and scope
 
-Read the approved coverage-policy.yaml at the Git root. Use the owning feature's requirements.md for stable requirement IDs, pr-review.md for execution scope and evidence, and pr-summary.md for the decision.
+Read the approved coverage-policy.yaml at the Git root. Use the owning feature's requirements.md for stable requirement IDs. Record verification evidence and the decision in the PR. Stage the frozen plan as pr-review.md in the disposable verification copy.
 
 Link inherited requirements to their authoritative feature. Record the scope and rationale for each applicable consumer, owner or system obligation in the review. Include critical and security-driven obligations in the consumer verification where applicable. Keep pending owner and system acceptance visible.
 
