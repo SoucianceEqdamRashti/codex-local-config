@@ -5,7 +5,7 @@ description: Freeze and check native local verification evidence against the app
 
 # Verification governance
 
-Resolve the Git project root and approved coverage-policy.yaml. The feature's requirements.md owns requirements, pr-review.md owns the frozen execution plan and findings, and pr-summary.md records the decision. Review applicability, risk, exact required cases and critical evidence before collecting outcomes. Named critical behavior, formal obligations and local, owner and system acceptance remain distinct.
+Resolve the Git project root and approved coverage-policy.yaml. Use the feature's requirements.md for obligations and the PR for findings and the decision. Supply the frozen execution plan as pr-review.md in the disposable verification copy. Review applicability, risk, exact required cases and critical evidence before collecting outcomes. Named critical behavior, formal obligations and local, owner and system acceptance remain distinct.
 
 Use the existing public tools:
 

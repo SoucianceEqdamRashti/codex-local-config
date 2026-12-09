@@ -1,11 +1,15 @@
 ---
 name: pr-review
-description: Maintain the shared pr-review.md and derive a concise pr-summary.md from current verification and review.
+description: Prepare a consistent pull request description and review with current verification evidence.
 ---
 
 # PR review
 
-The primary assigns sections and integrates reviewers' findings in pr-review.md. Resolve authoritative requirements.md, approved policy, scope, risk and inherited dependencies. Freeze exact native checks before execution. Reviewers contribute architecture decisions, design and critical behavior, native outcomes, limitations and acceptance findings through this document.
+The primary owns the PR description and integrates independent findings in the PR review. Resolve authoritative requirements, approved policy, scope, risk and inherited dependencies. Freeze exact native checks before execution. Keep execution results in the CI run artifacts.
+
+Open the PR as a draft. Apply the repository's verification and hosted acceptance rules for the current PR head and base. Record failed, pending, skipped, and inapplicable checks explicitly. Handoff is complete when applicable checks pass, the evidence matches the current revision, and the remaining limitations are clear.
+
+For ongoing work, record the current milestone, last verified revision, pending actions, and real blockers under **Acceptance decision**. After a restart, check the current branch, PR head and base, approval state, and latest CI runs before using that checkpoint. Replace the checkpoint with the final decision when the work is complete.
 
 ## Mutation verification
 
@@ -20,16 +24,12 @@ Prefer a validated test-host cache boundary for EF model mutations. Use fresh wo
 
 ## PR summary template
 
-Use these seven headings in this order for every feature, independent of language, technology or repository. Keep one `pr-summary.md` in the authoritative feature directory. The primary integrates specialist findings, updates the summary in place and checks the links. The shared `pr-review.md` retains detailed evidence, history and rationale.
+Use these seven headings in this order for every feature PR, independent of language, technology or repository. Update the PR description in place and check its links. Place detailed evidence interpretation and specialist findings in the PR review.
 
 ```markdown
-# <Feature> PR summary
-
-[Requirements](requirements.md) · [Shared review](pr-review.md)
-
 ## Requirements
 
-<Original business outcome and the acceptance criteria a reviewer needs.>
+<Original business outcome, authoritative requirements link, and the acceptance criteria a reviewer needs.>
 
 ## Implementation
 
