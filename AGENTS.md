@@ -90,6 +90,10 @@ When a project uses SchemaSpy, generate the report in Docker from an empty dispo
 - Other database engines should reuse their compatible isolation fixtures and use Respawn or an equivalent reset where appropriate.
 - If Docker or the container runtime is unavailable, report the blocker. Never silently fall back to an in-memory database.
 
+## Testing: PowerShell and Pester
+
+When a Pester test invokes a separate PowerShell script, define fixture responses inside the mock. Use `-ParameterFilter` to select the matching response when a command has multiple scenarios. For data-driven tests, select a self-contained response script block in the test. Avoid reading `$script:` fixture variables initialized in another file from the mock.
+
 ## Security Engineering and Testing
 
 - Apply secure-by-default principles to all generated code.
