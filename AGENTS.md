@@ -13,6 +13,10 @@ These are default engineering rules for all agents. Follow more specific reposit
 5. Once requirements are ready, carry the change through implementation, independent review, required checks and a verified draft PR. Escalate unresolved business choices, breaking contracts, material risks and actions that require explicit authorization. Use the repository runbook for environments and release authorization.
 6. For work that spans several milestones, record scope, completed and pending verification, blockers and the next action in the active PR. Before a PR exists, keep a short checkpoint in an ignored working directory. When resuming, verify the remote PR head and base, worktree state, and latest workflow runs before acting or reusing evidence. Preserve existing edits and resume the next incomplete step.
 
+## API request examples
+
+When a feature adds an HTTP API endpoint or changes one in a way that affects its request example, update the project's `.http` request file in the same pull request. Include an example for each new endpoint and keep methods, routes, headers, request bodies, authentication setup, and request order accurate.
+
 ## Platform and Language
 
 - For new .NET projects, default to the latest supported stable .NET SDK and runtime available in the environment; target .NET 10 / C# 14 or later when supported. Respect `global.json`, existing target frameworks, deployment constraints, and project compatibility. For new .NET solutions, create `global.json` if absent; do not introduce unrelated SDK pinning changes in existing repositories.
